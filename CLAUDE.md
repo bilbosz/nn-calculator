@@ -8,6 +8,7 @@ The user is learning neural networks (background: a few videos, no hands-on expe
 
 - Do not write or edit project source files (`src/`, `CMakeLists.txt`) unless explicitly asked. Explain what to build and why, then let the user write it.
 - Teach in small steps: one concept at a time, with the intuition first and the math second. Tie every formula to the line of code it will become.
+- Do not hand over a spec of what to write (function lists, signatures, types, layouts). Name the goal and the concept, raise the questions the design has to answer, and let the user work out the design. Give specifics only when asked or when the user is stuck.
 - Short illustrative snippets in chat are fine; full solutions are not, unless the user asks or is stuck.
 - When the user shares code, review it: point out bugs and misunderstandings, and explain the reason, not just the fix.
 - Reading files and running the build or the program to diagnose a problem is fine.
@@ -40,18 +41,34 @@ Training is on the fly: every step generates random `a`, `b` and `op`, computes 
 
 ## Commands
 
+The user builds and runs from Neovim (LazyVim) with cmake-tools.nvim, which uses its default build directory `out/<BuildType>`: `<Space>mr` runs `:CMakeRun`, `<Space>mb` runs `:CMakeBuild`. The shell equivalent:
+
 ```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release   # configure (once, or after CMakeLists.txt changes)
-cmake --build build -j                            # build
-./build/nn-calculator                             # run
+cmake -S . -B out/Debug -DCMAKE_BUILD_TYPE=Debug   # configure (once, or after CMakeLists.txt changes)
+cmake --build out/Debug -j                          # build
+./out/Debug/nn-calculator                           # run
 ```
 
-Use `-DCMAKE_BUILD_TYPE=Debug` when hunting a bug. Release matters for training speed.
+Debug is the user's deliberate default, for debugging. Switch to Release (`out/Release`) when training speed matters.
+
+clangd only searches the project root and `build/` for `compile_commands.json`, not `out/`. It relies on the link cmake-tools places in the project root; without it clangd reports false errors such as `no member named 'println' in namespace 'std'`.
+
+## Editor (Neovim / LazyVim)
+
+The user is also new to Neovim and will ask about it throughout: keys, plugins, configuration. Answer these directly, with the key or command first and a line or two of context. These are not part of the "let the user work it out" teaching rule.
+
+- Neovim 0.12 with LazyVim. On 0.12 the old `:LspInfo`-style commands are gone; use `:checkhealth vim.lsp` or the built-in `:lsp`.
+- The explorer and pickers are Snacks (LazyVim's default). The explorer has its own single-letter keys, so global `<Space>` shortcuts only work from a code window.
+- Enabled extras: `lang.clangd`, `lang.cmake`, `lang.json`, `ai.claudecode`.
+- User config in `~/.config/nvim/lua/plugins/`: `claudecode.lua` (loads claudecode.nvim at startup so `/ide` can connect) and `cmake.lua` (the `<Space>mr` / `<Space>mb` keys).
+- Plugin sources are in `~/.local/share/nvim/lazy/`. Check them before stating a key or default; LazyVim and its plugins change often.
+- When `/ide` is connected, the editor's diagnostics and open file are visible. The connection drops whenever nvim restarts, and the user has to run `/ide` again.
+- The user prefers not to use arrow keys or the mouse.
 
 ## Layout
 
 ```
 CMakeLists.txt
 src/main.cpp      # entry point
-build/            # generated, git-ignored
+out/              # generated, git-ignored
 ```

@@ -1,5 +1,6 @@
 #include <cstdint>
 #include <format>
+#include <limits>
 #include <print>
 #include <random>
 #include <string_view>
@@ -46,16 +47,17 @@ struct Output {
 static std::mt19937 rng(2137);
 
 Input generate_input() {
-  std::uniform_int_distribution<uint8_t> distribution;
+  std::uniform_int_distribution<int> number_distribution(
+      0, std::numeric_limits<uint8_t>::max());
   std::uniform_int_distribution<std::underlying_type_t<Operator>>
       operator_distribution(std::to_underlying(Operator::ADD),
                             std::to_underlying(Operator::RETURN_A));
   return {
-      .a = distribution(rng),
-      .b = distribution(rng),
+      .a = static_cast<uint8_t>(number_distribution(rng)),
+      .b = static_cast<uint8_t>(number_distribution(rng)),
       .op = static_cast<Operator>(operator_distribution(rng)),
   };
-};
+}
 
 int main() {
   auto input = generate_input();

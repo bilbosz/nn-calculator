@@ -25,7 +25,7 @@ constexpr std::string_view to_string(Operator op) {
   case Operator::RETURN_A:
     return "RETURN_A";
   }
-  return "UNKNOWN";
+  std::unreachable();
 }
 
 template <> struct std::formatter<Operator> : std::formatter<std::string_view> {
@@ -59,7 +59,29 @@ Input generate_input() {
   };
 }
 
+Output calculate_output(const Input &input) {
+  switch (input.op) {
+  case Operator::ADD:
+    return {.result = static_cast<uint16_t>(input.a + input.b)};
+  case Operator::MULTIPLY:
+    return {.result = static_cast<uint16_t>(input.a * input.b)};
+  case Operator::XOR:
+    return {.result = static_cast<uint16_t>(input.a ^ input.b)};
+  case Operator::RETURN_A:
+    return {.result = input.a};
+  }
+  std::unreachable();
+}
+
+Output run_network(const Input &input) { return Output{}; }
+
 int main() {
   auto input = generate_input();
   std::println("a = {}, b = {}, op = {}", input.a, input.b, input.op);
+
+  auto expected_output = calculate_output(input);
+  std::println("expected = {}", expected_output.result);
+
+  auto output = run_network(input);
+  std::println("actual = {}", output.result);
 }

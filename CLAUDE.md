@@ -32,7 +32,13 @@ Training is on the fly: every step generates random `a`, `b` and `op`, computes 
 ## Goals
 
 1. Main: get familiar with neural networks by building every part by hand (forward pass, loss, backpropagation, weight update).
-2. Secondary: an experiment the user will describe once the main goal is done. Keep the code easy to modify for it.
+2. Secondary: put a hard-coded, exact calculator (add and multiply) inside the network, behind a learned gate, and study whether the network learns to use it. `CHAT.md` is the user's full hand-off note for this: the idea, prior art, the network with four heads, the losses, things to try and traps. Read it before working on section 8 of `TODO.md`. The plain network of the main goal is the baseline for that experiment.
+
+What the experiment needs from the main-goal code, so it is not painted into a corner:
+
+- The size of the last layer must not be fixed at 16. The experiment's last layer is 34 neurons (16 operand bits, 1 function bit, 1 gate, 16 own guess), and the final 16 output bits are computed from them outside the layers.
+- The backward pass must be able to start from "how much the loss changes with each last-layer neuron", supplied from outside, rather than having one loss built in. The experiment has two losses and a gate mix in front of the network's outputs.
+- `CHAT.md` assumed PyTorch and left the bit order open. Both are settled here: C++ from scratch, lowest bit first.
 
 ## Technical constraints
 
@@ -65,10 +71,29 @@ The user is also new to Neovim and will ask about it throughout: keys, plugins, 
 - When `/ide` is connected, the editor's diagnostics and open file are visible. The connection drops whenever nvim restarts, and the user has to run `/ide` again.
 - The user prefers not to use arrow keys or the mouse.
 
+## Design decisions (the user's)
+
+- Scalar type is `float`, behind one alias, for neuron values, weights and biases.
+- Bit order is lowest bit first, for `a`, `b`, `op` and the result.
+- A `Network` class owns two flat arrays (biases, weights); where the neuron values live is still open. Layer sizes are known at compile time (`std::array`, `constexpr` counts); positions are found by index arithmetic. The user weighed this against `std::vector` with run-time sizes (2026-11-18) and chose compile time on purpose, to see how fast the network can be made, accepting that a different shape means recompiling. Do not steer back to `std::vector`.
+- Only weights and biases are permanent. Neuron values are working memory for one example.
+- The network gets its own random generator and seed, separate from the one for training examples.
+- Network file: binary, in the machine's native layout. Header fields are native `std::size_t` (decided 2026-11-18, replacing the earlier `uint32_t` plan: the file is not meant to move between machines, so native sizes are treated the same way as native byte order): `sizeof` scalar, layer count, neurons per layer. Then all biases, then all weights, as raw arrays. There is no endianness marker (dropped by the user 2026-11-18, same reasoning); a byte-swapped file is still refused because its first field would not read as the scalar size. The seed is not stored in the file (decided 2026-11-18): the weights are, and resuming training exactly would need the training generator's state, which is deferred.
+- Errors: `load` and `save` each return `std::expected` with their own error type (one for `load`, one for `save`), a `std::variant` listing only the failures that function can produce, with one struct per kind of failure, each holding its own context values (the user chose this over a code plus generic fields, 2026-11-18). `Network` is created only through static functions (`create`, `load`); its constructor is private. The error structs are plain aggregates with public fields in `network_error.hpp`; each has a `to_string` overload (defined in `network.cpp`), and one template `to_string` handles any of the variants through `std::visit`. `main` prints the message to `stderr` and returns a named exit code (`ExitCode`: 2 save failed, 3 load failed). Claude wrote `load`, the error structs, the messages and that part of `main` on 2026-11-18 at the user's explicit request; the rest of the source is the user's.
+
+## Progress
+
+`TODO.md` is the task list, grouped into big sections with small items. Keep it current: tick items when the user finishes them and add items when plans change.
+
 ## Layout
 
 ```
 CMakeLists.txt
-src/main.cpp      # entry point
+TODO.md           # what is still to do
+CHAT.md           # the user's notes on the secondary experiment
+src/main.cpp      # entry point, task data (operator, input, true result)
+src/network.hpp   # scalar alias, layer sizes, derived counts, Network class
+src/network.cpp   # create, save, load
+src/network_error.hpp  # error structs and the SaveError / LoadError variants
 out/              # generated, git-ignored
 ```

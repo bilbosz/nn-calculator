@@ -1,8 +1,12 @@
+#include "network.hpp"
+
 #include <cstdint>
+#include <cstdio>
 #include <format>
 #include <limits>
 #include <print>
 #include <random>
+#include <string>
 #include <string_view>
 #include <type_traits>
 #include <utility>
@@ -73,15 +77,28 @@ Output calculate_output(const Input &input) {
   std::unreachable();
 }
 
-Output run_network(const Input &input) { return Output{}; }
+enum class ExitCode {
+  SUCCESS = 0,
+  SAVE_FAILED = 2,
+  LOAD_FAILED = 3,
+};
 
 int main() {
-  auto input = generate_input();
-  std::println("a = {}, b = {}, op = {}", input.a, input.b, input.op);
+  const auto seed = 2137;
+  const std::string network_file = "network.nn";
+  auto network = nn::Network::create(seed);
+  if (const auto result = network.save(network_file); !result) {
+    std::println(stderr, "Saving failed: {}", nn::to_string(result.error()));
+    return std::to_underlying(ExitCode::SAVE_FAILED);
+  }
 
-  auto expected_output = calculate_output(input);
-  std::println("expected = {}", expected_output.result);
+  const auto loaded_network = nn::Network::load(network_file);
+  if (!loaded_network) {
+    std::println(stderr, "Loading failed: {}",
+                 nn::to_string(loaded_network.error()));
+    return std::to_underlying(ExitCode::LOAD_FAILED);
+  }
 
-  auto output = run_network(input);
-  std::println("actual = {}", output.result);
+  std::println("Saved and loaded '{}'", network_file);
+  return std::to_underlying(ExitCode::SUCCESS);
 }

@@ -35,7 +35,7 @@ class Network {
   Network() = default;
 
 public:
-  static Network create(std::uint32_t seed);
+  [[nodiscard]] static Network create(std::uint32_t seed);
   [[nodiscard]] static std::expected<Network, LoadError>
   load(const std::filesystem::path &path);
 

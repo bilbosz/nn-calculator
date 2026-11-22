@@ -1,0 +1,10 @@
+# clangd settings for this project.
+
+Diagnostics:
+  Includes:
+    # Headers whose names are C macros (stderr, EXIT_SUCCESS, ...): clangd's
+    # include cleaner traces the macro to glibc's <stdio.h> / <stdlib.h> and
+    # wrongly reports <cstdio> / <cstdlib> as unused.
+    IgnoreHeader:
+      - cstdio
+      - cstdlib

@@ -27,7 +27,7 @@ Network Network::create(std::uint32_t seed) {
   return network;
 }
 
-[[nodiscard]] std::expected<Network, LoadError>
+std::expected<Network, LoadError>
 Network::load(const std::filesystem::path &path) {
   auto input_stream = std::ifstream(path, std::ios_base::binary);
   if (!input_stream) {
@@ -90,7 +90,7 @@ Network::load(const std::filesystem::path &path) {
   return network;
 }
 
-[[nodiscard]] std::expected<void, SaveError>
+std::expected<void, SaveError>
 Network::save(const std::filesystem::path &path) const {
   auto output_stream = std::ofstream(path, std::ios_base::binary);
   if (!output_stream) {

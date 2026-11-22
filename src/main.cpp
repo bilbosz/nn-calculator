@@ -1,15 +1,15 @@
-#include "network.hpp"
+#include "commands/command.hpp"
+#include "commands/help_command.hpp"
 
 #include <cstdint>
-#include <cstdio>
 #include <format>
 #include <limits>
-#include <print>
 #include <random>
-#include <string>
+#include <span>
 #include <string_view>
 #include <type_traits>
 #include <utility>
+#include <variant>
 
 enum class Operator {
   ADD = 0,
@@ -77,28 +77,18 @@ Output calculate_output(const Input &input) {
   std::unreachable();
 }
 
-enum class ExitCode {
-  SUCCESS = 0,
-  SAVE_FAILED = 2,
-  LOAD_FAILED = 3,
-};
-
-int main() {
-  const auto seed = 2137;
-  const std::string network_file = "network.nn";
-  auto network = nn::Network::create(seed);
-  if (const auto result = network.save(network_file); !result) {
-    std::println(stderr, "Saving failed: {}", nn::to_string(result.error()));
-    return std::to_underlying(ExitCode::SAVE_FAILED);
+int main(int argc, char *argv[]) {
+  auto arguments = std::span(argv, argc);
+  if (arguments.size() < 2) {
+    (void)nn::HelpCommand::parse({})->run();
+    return std::to_underlying(nn::ExitCode::USAGE_ERROR);
   }
 
-  const auto loaded_network = nn::Network::load(network_file);
-  if (!loaded_network) {
-    std::println(stderr, "Loading failed: {}",
-                 nn::to_string(loaded_network.error()));
-    return std::to_underlying(ExitCode::LOAD_FAILED);
+  auto command = nn::CommandList<nn::AnyCommand>::parse(arguments[1],
+                                                        arguments.subspan(2));
+  if (!command) {
+    return std::to_underlying(command.error());
   }
-
-  std::println("Saved and loaded '{}'", network_file);
-  return std::to_underlying(ExitCode::SUCCESS);
+  return std::to_underlying(
+      std::visit([](auto &c) { return c.run(); }, *command));
 }

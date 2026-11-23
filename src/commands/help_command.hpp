@@ -1,7 +1,7 @@
 #pragma once
 
-#include "arguments.hpp"
-#include "exit_code.hpp"
+#include "commands/arguments.hpp"
+#include "commands/exit_code.hpp"
 
 #include <expected>
 #include <optional>

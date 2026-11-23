@@ -1,7 +1,7 @@
-#include "help_command.hpp"
+#include "commands/help_command.hpp"
 
-#include "command.hpp"
-#include "exit_code.hpp"
+#include "commands/command.hpp"
+#include "commands/exit_code.hpp"
 
 #include <algorithm>
 #include <cstdio>

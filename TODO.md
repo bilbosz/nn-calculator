@@ -42,7 +42,8 @@ Big things still to do, in the order we plan to do them. Tick items off as they 
 - [ ] One class per command, each parsing its own arguments; `main` dispatches through a `std::variant` and `std::visit`
 - [ ] Commands: `help [command]`, `new <out> [--seed N]`, `train <in> [out]`, `use <in>`
 - [x] No command: print usage and the list of commands
-- [ ] `new`: `--seed` overrides the default seed; an existing output file is overwritten
+- [x] `new`: parse `<out>` and `--seed N`, with a message for every usage error
+- [x] `new`: `run` creates the network (random seed unless `--seed` is given) and saves it; an existing output file is overwritten
 - [ ] `train`: first Ctrl+C stops after the current step and saves; second Ctrl+C quits at once
 - [ ] Save through a temporary file and `rename`, so a crash never leaves a half-written network
 - [ ] `use`: one `a b op` per line from stdin (op: `+` `*` `^` `=`), the answer on stdout; EOF exits with 0

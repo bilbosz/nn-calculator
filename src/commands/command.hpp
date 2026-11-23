@@ -1,7 +1,8 @@
 #pragma once
-#include "arguments.hpp"
-#include "exit_code.hpp"
-#include "help_command.hpp"
+#include "commands/arguments.hpp"
+#include "commands/exit_code.hpp"
+#include "commands/help_command.hpp"
+#include "commands/new_command.hpp"
 
 #include <array>
 #include <concepts>
@@ -24,7 +25,7 @@ concept Command = requires(T command, Arguments arguments) {
 
 // Checking against Command concept - better diagnostics
 static_assert(Command<HelpCommand>);
-// static_assert(Command<NewCommand>);
+static_assert(Command<NewCommand>);
 
 struct CommandInfo {
   std::string_view name;
@@ -54,6 +55,6 @@ template <Command... Commands> struct CommandList<std::variant<Commands...>> {
   }
 };
 
-using AnyCommand = std::variant<HelpCommand>;
+using AnyCommand = std::variant<HelpCommand, NewCommand>;
 
 } // namespace nn

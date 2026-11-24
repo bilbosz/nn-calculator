@@ -1,6 +1,7 @@
 #pragma once
 
 #include "network_error.hpp"
+#include "task.hpp"
 
 #include <algorithm>
 #include <array>
@@ -38,9 +39,9 @@ public:
   [[nodiscard]] static Network create(std::uint32_t seed);
   [[nodiscard]] static std::expected<Network, LoadError>
   load(const std::filesystem::path &path);
-
   [[nodiscard]] std::expected<void, SaveError>
   save(const std::filesystem::path &path) const;
+  [[nodiscard]] Output infer(Input input) const;
 };
 
 } // namespace nn

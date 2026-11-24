@@ -1,5 +1,6 @@
 #include "network.hpp"
 #include "network_error.hpp"
+#include "task.hpp"
 #include <algorithm>
 #include <cstdint>
 #include <expected>
@@ -126,6 +127,10 @@ Network::save(const std::filesystem::path &path) const {
   return {};
 }
 
+[[nodiscard]] Output Network::infer(Input input) const {
+  return calculate_output(input);
+}
+
 std::string to_string(const CannotOpenError &error) {
   return std::format("cannot open '{}'", error.path.string());
 }
@@ -160,4 +165,5 @@ std::string to_string(const TrailingDataError &error) {
   return std::format("'{}' has extra data after the weights",
                      error.path.string());
 }
+
 } // namespace nn

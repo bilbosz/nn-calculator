@@ -48,10 +48,9 @@ struct TrailingDataError {
 };
 
 using SaveError = std::variant<CannotOpenError, CannotWriteError>;
-using LoadError =
-    std::variant<CannotOpenError, CannotReadError, ScalarSizeMismatchError,
-                 LayerCountMismatchError, LayerSizeMismatchError,
-                 TrailingDataError>;
+using LoadError = std::variant<CannotOpenError, CannotReadError,
+                               ScalarSizeMismatchError, LayerCountMismatchError,
+                               LayerSizeMismatchError, TrailingDataError>;
 
 std::string to_string(const CannotOpenError &error);
 std::string to_string(const CannotWriteError &error);

@@ -44,6 +44,7 @@ What the experiment needs from the main-goal code, so it is not painted into a c
 
 - C++23, CMake, standard library only. No ML or linear algebra libraries: writing them is the point.
 - `src/` is the include root (`target_include_directories`, the user's choice 2026-11-23): every project include is written relative to it (`"network.hpp"`, `"commands/exit_code.hpp"`), never relative to the including file and never with `..`.
+- No comments (the user's rule, 2026-11-25), in `src/` and in `CMakeLists.txt`. The only exception is a gotcha: behaviour that is unexpected and whose root cause cannot be fixed here, such as the `'\r'` that `std::getline` leaves at the end of a line with Windows line endings. A comment that explains what the code does or why a design was chosen does not qualify. Claude adds no other comments to code it writes on request, and does not suggest them in reviews.
 - Toolchain on this machine: CMake 4.5, GCC 16, Clang 23. Ninja is not installed, so the default Makefile generator is used.
 - Compiler flags (added by Claude 2026-11-25 at the user's explicit request):
   - All builds: `-Wall -Wextra -Wdouble-promotion -Wconversion`, and `-fno-exceptions -fno-rtti` (the user's choice: the project uses neither exceptions nor inheritance). So no `throw`, `try`, `catch`, `dynamic_cast` or `typeid` in project code, and do not suggest them. Calling `.value()` on an empty `std::expected` or `std::optional` aborts instead of throwing.

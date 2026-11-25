@@ -19,8 +19,6 @@ add_executable(nn-calculator
 )
 target_include_directories(nn-calculator PRIVATE src)
 
-# The lists inside $<...> are separated by ';' and quoted: a space would split
-# the expression into separate arguments and break it.
 target_compile_options(nn-calculator PRIVATE
   -Wall -Wextra
   -Wdouble-promotion -Wconversion
@@ -33,8 +31,6 @@ target_link_options(nn-calculator PRIVATE
 )
 
 if(NN_VECTORIZE_REPORT AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-  # With link-time optimization the vectorizer runs at link time, so the flag
-  # is needed there as well.
   target_compile_options(nn-calculator PRIVATE -fopt-info-vec-missed)
   target_link_options(nn-calculator PRIVATE -fopt-info-vec-missed)
 endif()

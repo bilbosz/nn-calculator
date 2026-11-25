@@ -45,6 +45,11 @@ What the experiment needs from the main-goal code, so it is not painted into a c
 - C++23, CMake, standard library only. No ML or linear algebra libraries: writing them is the point.
 - `src/` is the include root (`target_include_directories`, the user's choice 2026-11-23): every project include is written relative to it (`"network.hpp"`, `"commands/exit_code.hpp"`), never relative to the including file and never with `..`.
 - Toolchain on this machine: CMake 4.5, GCC 16, Clang 23. Ninja is not installed, so the default Makefile generator is used.
+- Compiler flags (added by Claude 2026-11-25 at the user's explicit request):
+  - All builds: `-Wall -Wextra -Wdouble-promotion -Wconversion`, and `-fno-exceptions -fno-rtti` (the user's choice: the project uses neither exceptions nor inheritance). So no `throw`, `try`, `catch`, `dynamic_cast` or `typeid` in project code, and do not suggest them. Calling `.value()` on an empty `std::expected` or `std::optional` aborts instead of throwing.
+  - Release: `-march=native`, link-time optimization, `-ffast-math -fno-finite-math-only` (NaN and infinity checks keep working). Float results can differ in the last bits between Debug and Release.
+  - Debug: `-fsanitize=address,undefined`.
+  - `-DNN_VECTORIZE_REPORT=ON` (GCC only, off by default) adds `-fopt-info-vec-missed`: the loops the compiler could not vectorize, and why. The output is long; filter it by file name.
 
 ## Commands
 
@@ -56,7 +61,7 @@ cmake --build out/Debug -j                          # build
 ./out/Debug/nn-calculator                           # run
 ```
 
-Debug is the user's deliberate default, for debugging. Switch to Release (`out/Release`) when training speed matters.
+Debug is the user's deliberate default, for debugging. Switch to Release (`out/Release`) when training speed matters: `:CMakeSelectBuildType` in Neovim, or `-DCMAKE_BUILD_TYPE=Release` with `-B out/Release` in the shell.
 
 clangd only searches the project root and `build/` for `compile_commands.json`, not `out/`. It relies on the link cmake-tools places in the project root; without it clangd reports false errors such as `no member named 'println' in namespace 'std'`.
 

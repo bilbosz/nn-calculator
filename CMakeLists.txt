@@ -4,10 +4,10 @@ project(nn-calculator LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-
 set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE ON)
 
-option(NN_VECTORIZE_REPORT "GCC: report the loops it could not vectorize, and why" OFF)
+option(NN_VECTORIZE_REPORT
+  "GCC: report the loops it could not vectorize, and why" OFF)
 
 add_executable(nn-calculator
   src/commands/help_command.cpp

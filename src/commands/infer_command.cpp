@@ -41,9 +41,13 @@ ExitCode InferCommand::run() const {
     }
     auto from_string_result = Input::from_string(line);
     if (!from_string_result) {
+      const auto &error = from_string_result.error();
+      if (const auto column = get_column(error)) {
+        std::println(stderr, "{}\n{:>{}}", line, '^', *column);
+      }
+      std::println(stderr, "Invalid line {}: {}\nFormat: {}", line_number,
+                   to_string(error), Input::get_string_format());
       std::println();
-      std::println(stderr, "Invalid line {}: {}", line_number,
-                   to_string(from_string_result.error()));
       continue;
     }
     auto infer_result = network.infer(from_string_result.value());

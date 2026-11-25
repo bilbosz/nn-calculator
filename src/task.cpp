@@ -13,6 +13,7 @@
 #include <system_error>
 #include <type_traits>
 #include <utility>
+#include <variant>
 
 namespace nn {
 
@@ -51,6 +52,24 @@ Output calculate_output(const Input &input) {
     return {.result = static_cast<Result>(input.a)};
   }
   std::unreachable();
+}
+
+static std::string get_operator_chars() {
+  auto operator_chars = std::string{};
+  for (const auto ch : operator_to_char) {
+    if (!operator_chars.empty()) {
+      operator_chars += ' ';
+    }
+    operator_chars += ch;
+  }
+  return operator_chars;
+}
+
+std::string Input::get_string_format() {
+  return std::format(
+      "a b op, separated by single spaces (a, b: {} to {}; op: {})",
+      std::numeric_limits<Operand>::min(), std::numeric_limits<Operand>::max(),
+      get_operator_chars());
 }
 
 static std::string part_at(const char *it, const char *end) {
@@ -127,19 +146,26 @@ std::string to_string(const MissingSpaceError &error) {
 }
 
 std::string to_string(const UnknownOperatorError &error) {
-  auto operators = std::string{};
-  for (const auto ch : operator_to_char) {
-    operators += ' ';
-    operators += ch;
-  }
-  return std::format("{:?} at column {} is not an operator, expected one of{}",
+  return std::format("{:?} at column {} is not an operator, expected one of {}",
                      std::string_view{&error.found, 1uz}, error.column,
-                     operators);
+                     get_operator_chars());
 }
 
 std::string to_string(const TrailingTextError &error) {
   return std::format("unexpected {:?} at column {}, after the operator",
                      error.text, error.column);
+}
+
+std::optional<std::size_t> get_column(const InputParsingError &error) {
+  return std::visit(
+      [](const auto &kind) -> std::optional<std::size_t> {
+        if constexpr (requires { kind.column; }) {
+          return kind.column;
+        } else {
+          return std::nullopt;
+        }
+      },
+      error);
 }
 
 } // namespace nn

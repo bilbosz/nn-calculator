@@ -57,6 +57,7 @@ struct Input {
 
   static std::expected<Input, InputParsingError>
   from_string(const std::string &str);
+  static std::string get_string_format();
   std::string to_string() const;
 };
 

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <optional>
 #include <string>
 #include <variant>
 
@@ -43,5 +44,7 @@ std::string to_string(const UnexpectedEndError &error);
 std::string to_string(const MissingSpaceError &error);
 std::string to_string(const UnknownOperatorError &error);
 std::string to_string(const TrailingTextError &error);
+
+std::optional<std::size_t> get_column(const InputParsingError &error);
 
 } // namespace nn

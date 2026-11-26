@@ -1,23 +1,34 @@
 #include "network.hpp"
 #include "network_error.hpp"
 #include "task.hpp"
+
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <expected>
 #include <format>
 #include <fstream>
 #include <ios>
+#include <limits>
 #include <random>
+#include <ranges>
+#include <span>
 #include <string>
+#include <utility>
 
 namespace nn {
-constexpr Scalar WEIGHT_LOW = -0.5;
-constexpr Scalar WEIGHT_HIGH = 0.5;
+
+constexpr Scalar WEIGHT_LOW = -0.5f;
+constexpr Scalar WEIGHT_HIGH = 0.5f;
+constexpr Scalar NEURON_LOW = 0.0f;
+constexpr Scalar NEURON_HIGH = 1.0f;
+
+using NeuronLayers = std::array<std::span<Scalar>, NEURON_LAYER_OFFSETS.size()>;
 
 Network Network::create(std::uint32_t seed) {
   Network network;
 
-  network._biases.fill(0.0);
+  network._biases.fill(0.0f);
 
   auto rng = std::mt19937(seed);
   auto weights_distribution =
@@ -72,14 +83,16 @@ Network::load(const std::filesystem::path &path) {
 
   Network network;
 
-  input_stream.read(reinterpret_cast<char *>(network._biases.data()),
-                    network._biases.size() * sizeof(Scalar));
+  input_stream.read(
+      reinterpret_cast<char *>(network._biases.data()),
+      static_cast<std::streamsize>(network._biases.size() * sizeof(Scalar)));
   if (!input_stream) {
     return std::unexpected(CannotReadError{path, "biases"});
   }
 
-  input_stream.read(reinterpret_cast<char *>(network._weights.data()),
-                    network._weights.size() * sizeof(Scalar));
+  input_stream.read(
+      reinterpret_cast<char *>(network._weights.data()),
+      static_cast<std::streamsize>(network._weights.size() * sizeof(Scalar)));
   if (!input_stream) {
     return std::unexpected(CannotReadError{path, "weights"});
   }
@@ -112,12 +125,14 @@ Network::save(const std::filesystem::path &path) const {
   }
 
   auto biases = this->_biases.data();
-  output_stream.write(reinterpret_cast<const char *>(biases),
-                      this->_biases.size() * scalar_size);
+  output_stream.write(
+      reinterpret_cast<const char *>(biases),
+      static_cast<std::streamsize>(this->_biases.size() * scalar_size));
 
   auto weights = this->_weights.data();
-  output_stream.write(reinterpret_cast<const char *>(weights),
-                      this->_weights.size() * scalar_size);
+  output_stream.write(
+      reinterpret_cast<const char *>(weights),
+      static_cast<std::streamsize>(this->_weights.size() * scalar_size));
 
   output_stream.close();
   if (!output_stream) {
@@ -127,7 +142,39 @@ Network::save(const std::filesystem::path &path) const {
   return {};
 }
 
-[[nodiscard]] Output Network::infer(Input input) const {
+static NeuronLayers create_neuron_layers(Neurons &neurons) {
+  auto neuron_layers = NeuronLayers{};
+  std::ranges::copy(
+      NEURON_LAYER_OFFSETS |
+          std::views::transform([&neurons](const SpanIndex indices) {
+            return std::span{neurons.begin() + indices.first,
+                             neurons.begin() + indices.second};
+          }),
+      neuron_layers.begin());
+  return neuron_layers;
+}
+
+static void init_input_neurons(std::span<Scalar> input_layer_neurons,
+                               const Input &input) {
+  static_assert(std::numeric_limits<std::uint32_t>::digits >= INPUT_BITS);
+  const std::uint32_t input_bits =
+      (static_cast<std::uint32_t>(std::to_underlying(input.op))
+       << 2 * OPERAND_BITS) |
+      static_cast<std::uint32_t>(input.b) << OPERAND_BITS |
+      static_cast<std::uint32_t>(input.a);
+  for (auto [index, neuron] :
+       std::ranges::views::enumerate(input_layer_neurons)) {
+    neuron = NEURON_LOW + (NEURON_HIGH - NEURON_LOW) *
+                              static_cast<Scalar>((input_bits >> index) & 1);
+  }
+}
+
+[[nodiscard]] Output Network::infer(const Input &input) const {
+  auto neurons = Neurons{};
+  auto neuron_layers = create_neuron_layers(neurons);
+
+  init_input_neurons(neuron_layers[0], input);
+
   return calculate_output(input);
 }
 

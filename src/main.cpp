@@ -1,13 +1,14 @@
 #include "commands/command.hpp"
 #include "commands/help_command.hpp"
 
+#include <cstddef>
 #include <span>
 #include <string_view>
 #include <utility>
 #include <variant>
 
 int main(int argc, char *argv[]) {
-  auto arguments = std::span(argv, argc);
+  auto arguments = std::span(argv, static_cast<std::size_t>(argc));
   if (arguments.size() < 2) {
     (void)nn::HelpCommand::parse({})->run();
     return std::to_underlying(nn::ExitCode::USAGE_ERROR);

@@ -4,10 +4,13 @@
 
 #include <algorithm>
 #include <array>
+#include <bit>
+#include <cstddef>
 #include <cstdint>
 #include <expected>
 #include <format>
 #include <iterator>
+#include <limits>
 #include <optional>
 #include <string_view>
 #include <utility>
@@ -32,6 +35,9 @@ static_assert(operator_to_char[std::to_underlying(Operator::MULTIPLY)] == '*');
 static_assert(operator_to_char[std::to_underlying(Operator::XOR)] == '^');
 static_assert(operator_to_char[std::to_underlying(Operator::RETURN_A)] == '=');
 
+inline constexpr std::size_t OPERATOR_BITS =
+    std::bit_width(operator_to_char.size() - 1uz);
+
 constexpr std::optional<Operator> get_operator_for_char(char ch) {
   const auto it = std::ranges::find(operator_to_char, ch);
   if (it == operator_to_char.cend()) {
@@ -49,6 +55,8 @@ constexpr std::string_view to_string(Operator op) {
 }
 
 using Operand = std::uint8_t;
+inline constexpr std::size_t OPERAND_BITS =
+    std::numeric_limits<Operand>::digits;
 
 struct Input {
   Operand a = 0;
@@ -60,6 +68,7 @@ struct Input {
   static std::string get_string_format();
   std::string to_string() const;
 };
+inline constexpr std::size_t INPUT_BITS = 2 * OPERAND_BITS + OPERATOR_BITS;
 
 using Result = std::uint16_t;
 

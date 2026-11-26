@@ -1,0 +1,27 @@
+{
+  "buildType": {
+    "default": "DebugAsan",
+    "choices": {
+      "Debug": {
+        "short": "Debug",
+        "long": "for the debugger, no address sanitizer",
+        "buildType": "Debug"
+      },
+      "DebugAsan": {
+        "short": "DebugAsan",
+        "long": "both sanitizers, for everyday runs",
+        "buildType": "DebugAsan"
+      },
+      "RelWithDebInfo": {
+        "short": "RelWithDebInfo",
+        "long": "optimized, with debug information",
+        "buildType": "RelWithDebInfo"
+      },
+      "Release": {
+        "short": "Release",
+        "long": "optimized, for training",
+        "buildType": "Release"
+      }
+    }
+  }
+}

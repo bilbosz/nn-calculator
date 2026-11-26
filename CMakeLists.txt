@@ -24,10 +24,12 @@ target_compile_options(nn-calculator PRIVATE
   -Wdouble-promotion -Wconversion
   -fno-exceptions -fno-rtti
   "$<$<CONFIG:Release>:-march=native;-ffast-math;-fno-finite-math-only>"
-  "$<$<CONFIG:Debug>:-fsanitize=address,undefined>"
+  "$<$<CONFIG:Debug,DebugAsan>:-fsanitize=undefined>"
+  "$<$<CONFIG:DebugAsan>:-g;-fsanitize=address>"
 )
 target_link_options(nn-calculator PRIVATE
-  "$<$<CONFIG:Debug>:-fsanitize=address,undefined>"
+  "$<$<CONFIG:Debug,DebugAsan>:-fsanitize=undefined>"
+  "$<$<CONFIG:DebugAsan>:-fsanitize=address>"
 )
 
 if(NN_VECTORIZE_REPORT AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")

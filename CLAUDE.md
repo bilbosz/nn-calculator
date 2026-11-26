@@ -49,7 +49,10 @@ What the experiment needs from the main-goal code, so it is not painted into a c
 - Compiler flags (added by Claude 2026-11-25 at the user's explicit request):
   - All builds: `-Wall -Wextra -Wdouble-promotion -Wconversion`, and `-fno-exceptions -fno-rtti` (the user's choice: the project uses neither exceptions nor inheritance). So no `throw`, `try`, `catch`, `dynamic_cast` or `typeid` in project code, and do not suggest them. Calling `.value()` on an empty `std::expected` or `std::optional` aborts instead of throwing.
   - Release: `-march=native`, link-time optimization, `-ffast-math -fno-finite-math-only` (NaN and infinity checks keep working). Float results can differ in the last bits between Debug and Release.
-  - Debug: `-fsanitize=address,undefined`.
+  - Debug: `-fsanitize=undefined` only. This is the build for the debugger.
+  - DebugAsan (the user's names and split, 2026-11-26; written by Claude at the user's explicit request): a build type of this project, `-g -fsanitize=address,undefined`. This is the everyday build. The split exists because with the address sanitizer GCC 16 describes local variables to the debugger as an offset from a register that the code sometimes reuses, so the debugger at times shows wrong values for locals (seen as an all-zero `neurons` array in `infer` while the memory was right). When the user reports odd values seen in the debugger, first ask which build type is selected. The debugger-safe build has to be the one named Debug, because `:CMakeDebug` refuses any `CMAKE_BUILD_TYPE` other than `Debug` and `RelWithDebInfo`.
+  - RelWithDebInfo: CMake's own flags and no sanitizers.
+  - Without the address sanitizer, GCC 16's standard library still stops on an out-of-range index into a `std::array` or `std::span` in unoptimized builds; going past the end through a pointer or iterator is only caught by the address sanitizer.
   - `-DNN_VECTORIZE_REPORT=ON` (GCC only, off by default) adds `-fopt-info-vec-missed`: the loops the compiler could not vectorize, and why. The output is long; filter it by file name.
 
 ## Commands
@@ -57,12 +60,19 @@ What the experiment needs from the main-goal code, so it is not painted into a c
 The user builds and runs from Neovim (LazyVim) with cmake-tools.nvim, which uses its default build directory `out/<BuildType>`: `<Space>mr` runs `:CMakeRun`, `<Space>mb` runs `:CMakeBuild`. The shell equivalent:
 
 ```sh
-cmake -S . -B out/Debug -DCMAKE_BUILD_TYPE=Debug   # configure (once, or after CMakeLists.txt changes)
-cmake --build out/Debug -j                          # build
-./out/Debug/nn-calculator                           # run
+cmake -S . -B out/DebugAsan -DCMAKE_BUILD_TYPE=DebugAsan   # configure (once, or after CMakeLists.txt changes)
+cmake --build out/DebugAsan -j                              # build
+./out/DebugAsan/nn-calculator                               # run
 ```
 
-Debug is the user's deliberate default, for debugging. Switch to Release (`out/Release`) when training speed matters: `:CMakeSelectBuildType` in Neovim, or `-DCMAKE_BUILD_TYPE=Release` with `-B out/Release` in the shell.
+`:CMakeSelectBuildType` offers four build types, read from `cmake-variants.json`; each has its own directory under `out/`, and in the shell each is `-DCMAKE_BUILD_TYPE=<name>` with `-B out/<name>`:
+
+- DebugAsan: the everyday build, with both sanitizers, and the default when nothing has been selected. `:CMakeDebug` refuses it and asks for another build type.
+- Debug: for sessions in the debugger (`:CMakeDebug`).
+- RelWithDebInfo: optimized, with debug information.
+- Release: when training speed matters.
+
+In `cmake-variants.json` the key of each choice has to equal its `short` name, because cmake-tools names the build directory after the key before a type is picked and after the `short` name once one is.
 
 clangd only searches the project root and `build/` for `compile_commands.json`, not `out/`. It relies on the link cmake-tools places in the project root; without it clangd reports false errors such as `no member named 'println' in namespace 'std'`.
 
@@ -97,6 +107,7 @@ The user is also new to Neovim and will ask about it throughout: keys, plugins, 
 
 ```
 CMakeLists.txt
+cmake-variants.json  # build types offered by :CMakeSelectBuildType (Debug, DebugAsan, RelWithDebInfo, Release)
 .clangd           # clangd config: include cleaner ignores <cstdio>, <cstdlib> (false positives from C macros)
 TODO.md           # what is still to do
 CHAT.md           # the user's notes on the secondary experiment

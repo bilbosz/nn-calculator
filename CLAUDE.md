@@ -57,7 +57,7 @@ What the experiment needs from the main-goal code, so it is not painted into a c
 
 ## Commands
 
-The user builds and runs from Neovim (LazyVim) with cmake-tools.nvim, which uses its default build directory `out/<BuildType>`: `<Space>mr` runs `:CMakeRun`, `<Space>mb` runs `:CMakeBuild`. The shell equivalent:
+The user builds and runs from Neovim (LazyVim) with cmake-tools.nvim, which uses its default build directory `out/<BuildType>`: `<Space>mr` runs `:CMakeRun`, `<Space>mb` runs `:CMakeBuild`, `<Space>md` runs `:CMakeDebug` (added by Claude 2026-11-26 at the user's request). The shell equivalent:
 
 ```sh
 cmake -S . -B out/DebugAsan -DCMAKE_BUILD_TYPE=DebugAsan   # configure (once, or after CMakeLists.txt changes)
@@ -83,7 +83,7 @@ The user is also new to Neovim and will ask about it throughout: keys, plugins, 
 - Neovim 0.12 with LazyVim. On 0.12 the old `:LspInfo`-style commands are gone; use `:checkhealth vim.lsp` or the built-in `:lsp`.
 - The explorer and pickers are Snacks (LazyVim's default). The explorer has its own single-letter keys, so global `<Space>` shortcuts only work from a code window.
 - Enabled extras: `lang.clangd`, `lang.cmake`, `lang.json`, `ai.claudecode`.
-- User config in `~/.config/nvim/lua/plugins/`: `claudecode.lua` (loads claudecode.nvim at startup so `/ide` can connect) and `cmake.lua` (the `<Space>mr` / `<Space>mb` keys).
+- User config in `~/.config/nvim/lua/plugins/`: `claudecode.lua` (loads claudecode.nvim at startup so `/ide` can connect) and `cmake.lua` (the `<Space>mr` / `<Space>mb` / `<Space>md` keys).
 - Plugin sources are in `~/.local/share/nvim/lazy/`. Check them before stating a key or default; LazyVim and its plugins change often.
 - When `/ide` is connected, the editor's diagnostics and open file are visible. The connection drops whenever nvim restarts, and the user has to run `/ide` again.
 - The user prefers not to use arrow keys or the mouse.

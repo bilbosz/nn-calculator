@@ -19,7 +19,7 @@ Big things still to do, in the order we plan to do them. Tick items off as they 
 - [x] Check the derived counts at compile time (18, 64, 64, 16 → 6,272 weights, 144 biases)
 - [x] Generate an initial network: small random weights, zero biases (`Network::create`)
 - [x] A separate random generator for the network, with its own seed
-- [ ] Decide where neuron values live (working memory, not part of the network) and derive their count
+- [x] Decide where neuron values live (working memory, not part of the network) and derive their count
 - [ ] Index calculation (layer, neuron, incoming connection → array position) in one place
 - [ ] Check a generated network: every weight inside the chosen range, biases zero, same seed gives the same weights
 
@@ -54,7 +54,7 @@ Big things still to do, in the order we plan to do them. Tick items off as they 
 
 ## 5. Input and output conversion
 
-- [ ] `Input` → 18 neuron values (`a`, `b`, `op`; lowest bit first; 0.0 or 1.0)
+- [x] `Input` → 18 neuron values (`a`, `b`, `op`; lowest bit first; 0.0 or 1.0)
 - [ ] `Output` → 16 target values, same convention
 - [ ] 16 neuron values → `Output` (a value of 0.5 or more is a 1 bit)
 - [ ] Test without a network: encode then decode every 16-bit value and get it back

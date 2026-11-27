@@ -1,5 +1,6 @@
 #include "network.hpp"
 #include "network_error.hpp"
+#include "network_layout.hpp"
 #include "task.hpp"
 
 #include <algorithm>
@@ -23,17 +24,15 @@ constexpr Scalar WEIGHT_HIGH = 0.5f;
 constexpr Scalar NEURON_LOW = 0.0f;
 constexpr Scalar NEURON_HIGH = 1.0f;
 
-using NeuronLayers = std::array<std::span<Scalar>, NEURON_LAYER_OFFSETS.size()>;
-
 Network Network::create(std::uint32_t seed) {
   Network network;
 
-  network._biases.fill(0.0f);
+  network._biases.values.fill(0.0f);
 
   auto rng = std::mt19937(seed);
   auto weights_distribution =
       std::uniform_real_distribution<Scalar>(WEIGHT_LOW, WEIGHT_HIGH);
-  std::ranges::generate(network._weights,
+  std::ranges::generate(network._weights.values,
                         [&] { return weights_distribution(rng); });
 
   return network;
@@ -63,36 +62,36 @@ Network::load(const std::filesystem::path &path) {
   if (!input_stream) {
     return std::unexpected(CannotReadError{path, "number of layers"});
   }
-  if (layers_number != LAYER_SIZES.size()) {
-    return std::unexpected(
-        LayerCountMismatchError{path, LAYER_SIZES.size(), layers_number});
+  if (layers_number != NEURON_LAYER_SIZES.size()) {
+    return std::unexpected(LayerCountMismatchError{
+        path, NEURON_LAYER_SIZES.size(), layers_number});
   }
 
-  for (auto layer = 0uz; layer < LAYER_SIZES.size(); ++layer) {
+  for (auto layer = 0uz; layer < NEURON_LAYER_SIZES.size(); ++layer) {
     auto layer_size = 0uz;
     input_stream.read(reinterpret_cast<char *>(&layer_size),
                       sizeof(layer_size));
     if (!input_stream) {
       return std::unexpected(CannotReadError{path, "layer sizes"});
     }
-    if (layer_size != LAYER_SIZES[layer]) {
-      return std::unexpected(
-          LayerSizeMismatchError{path, layer, LAYER_SIZES[layer], layer_size});
+    if (layer_size != NEURON_LAYER_SIZES[layer]) {
+      return std::unexpected(LayerSizeMismatchError{
+          path, layer, NEURON_LAYER_SIZES[layer], layer_size});
     }
   }
 
   Network network;
 
-  input_stream.read(
-      reinterpret_cast<char *>(network._biases.data()),
-      static_cast<std::streamsize>(network._biases.size() * sizeof(Scalar)));
+  input_stream.read(reinterpret_cast<char *>(network._biases.values.data()),
+                    static_cast<std::streamsize>(network._biases.values.size() *
+                                                 sizeof(Scalar)));
   if (!input_stream) {
     return std::unexpected(CannotReadError{path, "biases"});
   }
 
-  input_stream.read(
-      reinterpret_cast<char *>(network._weights.data()),
-      static_cast<std::streamsize>(network._weights.size() * sizeof(Scalar)));
+  input_stream.read(reinterpret_cast<char *>(network._weights.values.data()),
+                    static_cast<std::streamsize>(
+                        network._weights.values.size() * sizeof(Scalar)));
   if (!input_stream) {
     return std::unexpected(CannotReadError{path, "weights"});
   }
@@ -115,24 +114,24 @@ Network::save(const std::filesystem::path &path) const {
   output_stream.write(reinterpret_cast<const char *>(&scalar_size),
                       sizeof(scalar_size));
 
-  auto layers_number = LAYER_SIZES.size();
+  auto layers_number = NEURON_LAYER_SIZES.size();
   output_stream.write(reinterpret_cast<const char *>(&layers_number),
                       sizeof(layers_number));
 
-  for (auto layer_size : LAYER_SIZES) {
+  for (auto layer_size : NEURON_LAYER_SIZES) {
     output_stream.write(reinterpret_cast<const char *>(&layer_size),
                         sizeof(layer_size));
   }
 
-  auto biases = this->_biases.data();
+  auto biases = this->_biases.values.data();
   output_stream.write(
       reinterpret_cast<const char *>(biases),
-      static_cast<std::streamsize>(this->_biases.size() * scalar_size));
+      static_cast<std::streamsize>(this->_biases.values.size() * scalar_size));
 
-  auto weights = this->_weights.data();
+  auto weights = this->_weights.values.data();
   output_stream.write(
       reinterpret_cast<const char *>(weights),
-      static_cast<std::streamsize>(this->_weights.size() * scalar_size));
+      static_cast<std::streamsize>(this->_weights.values.size() * scalar_size));
 
   output_stream.close();
   if (!output_stream) {
@@ -140,18 +139,6 @@ Network::save(const std::filesystem::path &path) const {
   }
 
   return {};
-}
-
-static NeuronLayers create_neuron_layers(Neurons &neurons) {
-  auto neuron_layers = NeuronLayers{};
-  std::ranges::copy(
-      NEURON_LAYER_OFFSETS |
-          std::views::transform([&neurons](const SpanIndex indices) {
-            return std::span{neurons.begin() + indices.first,
-                             neurons.begin() + indices.second};
-          }),
-      neuron_layers.begin());
-  return neuron_layers;
 }
 
 static void init_input_neurons(std::span<Scalar> input_layer_neurons,
@@ -171,9 +158,16 @@ static void init_input_neurons(std::span<Scalar> input_layer_neurons,
 
 [[nodiscard]] Output Network::infer(const Input &input) const {
   auto neurons = Neurons{};
-  auto neuron_layers = create_neuron_layers(neurons);
+
+  auto neuron_layers = neurons.create_layers();
+  auto bias_layers = _biases.create_layers();
+  auto weight_layers = _weights.create_layers();
 
   init_input_neurons(neuron_layers[0], input);
+  for (auto [neuron_layer_pair, weight_layer, bias_layer] : std::views::zip(
+           neuron_layers | std::views::pairwise, weight_layers, bias_layers)) {
+    auto [prev_layer_neurons, cur_layer_neurons] = neuron_layer_pair;
+  }
 
   return calculate_output(input);
 }

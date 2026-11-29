@@ -84,7 +84,8 @@ template <Layout LAYOUT> struct Layered {
 };
 
 inline constexpr std::array NEURON_LAYER_SIZES{18uz, 64uz, 64uz, 16uz};
-static_assert(NEURON_LAYER_SIZES[0] == INPUT_BITS);
+static_assert(NEURON_LAYER_SIZES.front() == INPUT_BITS);
+static_assert(NEURON_LAYER_SIZES.back() == OUTPUT_BITS);
 inline constexpr Layout NEURONS_LAYOUT = make_layout(NEURON_LAYER_SIZES);
 static_assert(NEURONS_LAYOUT.count == 162uz);
 using Neurons = Layered<NEURONS_LAYOUT>;

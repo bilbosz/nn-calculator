@@ -5,10 +5,12 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdint>
 #include <expected>
 #include <format>
 #include <fstream>
+#include <functional>
 #include <ios>
 #include <limits>
 #include <random>
@@ -23,6 +25,7 @@ constexpr Scalar WEIGHT_LOW = -0.5f;
 constexpr Scalar WEIGHT_HIGH = 0.5f;
 constexpr Scalar NEURON_LOW = 0.0f;
 constexpr Scalar NEURON_HIGH = 1.0f;
+constexpr Scalar NEURON_THRESHOLD = 0.5f;
 
 Network Network::create(std::uint32_t seed) {
   Network network;
@@ -141,7 +144,7 @@ Network::save(const std::filesystem::path &path) const {
   return {};
 }
 
-static void init_input_neurons(std::span<Scalar> input_layer_neurons,
+static void init_input_neurons(const LayerSpan<Neurons &> input_layer_neurons,
                                const Input &input) {
   static_assert(std::numeric_limits<std::uint32_t>::digits >= INPUT_BITS);
   const std::uint32_t input_bits =
@@ -156,6 +159,32 @@ static void init_input_neurons(std::span<Scalar> input_layer_neurons,
   }
 }
 
+static Scalar sigmoid(Scalar x) { return 1.0f / (1.0f + std::exp(-x)); }
+
+static Scalar
+calculate_neuron_forward(const LayerSpan<const Neurons &> prev_layer_neurons,
+                         Scalar bias,
+                         const LayerSpan<const Weights &> weights) {
+  Scalar weighted_sum = std::ranges::fold_left(
+      std::views::zip_transform(std::multiplies{}, prev_layer_neurons, weights),
+      bias, std::plus{});
+  auto activation = sigmoid(weighted_sum);
+  return activation;
+}
+
+static Output read_output_from_neurons(
+    const LayerSpan<const Neurons &> output_layer_neurons) {
+  static_assert(std::numeric_limits<std::uint32_t>::digits >= OUTPUT_BITS);
+  auto output = Output{};
+  for (auto [index, neuron] :
+       std::ranges::views::enumerate(output_layer_neurons)) {
+    if (neuron >= NEURON_THRESHOLD) {
+      output.result |= static_cast<Result>(1u << index);
+    }
+  }
+  return output;
+}
+
 [[nodiscard]] Output Network::infer(const Input &input) const {
   auto neurons = Neurons{};
 
@@ -163,13 +192,17 @@ static void init_input_neurons(std::span<Scalar> input_layer_neurons,
   auto bias_layers = _biases.create_layers();
   auto weight_layers = _weights.create_layers();
 
-  init_input_neurons(neuron_layers[0], input);
+  init_input_neurons(neuron_layers.front(), input);
   for (auto [neuron_layer_pair, weight_layer, bias_layer] : std::views::zip(
            neuron_layers | std::views::pairwise, weight_layers, bias_layers)) {
     auto [prev_layer_neurons, cur_layer_neurons] = neuron_layer_pair;
+    for (auto [cur_neuron, bias, weights] : std::views::zip(
+             cur_layer_neurons, bias_layer,
+             weight_layer | std::views::chunk(prev_layer_neurons.size()))) {
+      cur_neuron = calculate_neuron_forward(prev_layer_neurons, bias, weights);
+    }
   }
-
-  return calculate_output(input);
+  return read_output_from_neurons(neuron_layers.back());
 }
 
 std::string to_string(const CannotOpenError &error) {

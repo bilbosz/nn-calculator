@@ -56,14 +56,14 @@ Big things still to do, in the order we plan to do them. Tick items off as they 
 
 - [x] `Input` → 18 neuron values (`a`, `b`, `op`; lowest bit first; 0.0 or 1.0)
 - [ ] `Output` → 16 target values, same convention
-- [ ] 16 neuron values → `Output` (a value of 0.5 or more is a 1 bit)
+- [x] 16 neuron values → `Output` (a value of 0.5 or more is a 1 bit)
 - [ ] Test without a network: encode then decode every 16-bit value and get it back
 
 ## 6. Forward pass
 
-- [ ] Lesson: what one neuron computes, and the activation function
-- [ ] Calculate each layer from the one before it
-- [ ] Replace the `run_network` stub with the real calculation
+- [x] Lesson: what one neuron computes, and the activation function
+- [x] Calculate each layer from the one before it
+- [x] Replace the `run_network` stub with the real calculation
 - [ ] Test against a tiny network worked out by hand
 - [ ] Measure the untrained network: bits correct and whole answers correct
 

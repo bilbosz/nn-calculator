@@ -71,10 +71,12 @@ struct Input {
 inline constexpr std::size_t INPUT_BITS = 2 * OPERAND_BITS + OPERATOR_BITS;
 
 using Result = std::uint16_t;
+inline constexpr std::size_t RESULT_BITS = std::numeric_limits<Result>::digits;
 
 struct Output {
   Result result = 0;
 };
+inline constexpr std::size_t OUTPUT_BITS = RESULT_BITS;
 
 Input generate_input();
 Output calculate_output(const Input &input);

@@ -4,6 +4,7 @@
 #include "network_layout.hpp"
 #include "task.hpp"
 
+#include <atomic>
 #include <cstdint>
 #include <expected>
 #include <filesystem>
@@ -22,6 +23,7 @@ public:
   [[nodiscard]] std::expected<void, SaveError>
   save(const std::filesystem::path &path) const;
   [[nodiscard]] Output infer(const Input &input) const;
+  void train(const std::atomic_bool &finish_requested);
 };
 
 } // namespace nn

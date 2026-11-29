@@ -66,12 +66,16 @@ template <AnyLayered ANY_LAYERED>
 using LayerSpan = std::span<
     std::conditional_t<std::is_const_v<std::remove_reference_t<ANY_LAYERED>>,
                        const Scalar, Scalar>>;
+template <AnyLayered ANY_LAYERED>
+using Layers = std::array<LayerSpan<ANY_LAYERED>,
+                          std::remove_cvref_t<ANY_LAYERED>::LAYER_COUNT>;
 template <Layout LAYOUT> struct Layered {
+  static constexpr std::size_t LAYER_COUNT = LAYOUT.SIZE;
+
   std::array<Scalar, LAYOUT.count> values;
 
-  template <typename Self>
-  std::array<LayerSpan<Self>, LAYOUT.SIZE> create_layers(this Self &self) {
-    auto layers = std::array<LayerSpan<Self>, LAYOUT.SIZE>{};
+  template <typename Self> Layers<Self> create_layers(this Self &self) {
+    auto layers = Layers<Self>{};
     std::ranges::copy(
         LAYOUT.layer_span_offsets |
             std::views::transform([&self](const SpanIndex indices) {

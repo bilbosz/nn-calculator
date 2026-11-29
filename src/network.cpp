@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cassert>
 #include <cmath>
 #include <cstdint>
 #include <expected>
@@ -185,13 +186,10 @@ static Output read_output_from_neurons(
   return output;
 }
 
-[[nodiscard]] Output Network::infer(const Input &input) const {
-  auto neurons = Neurons{};
-
-  auto neuron_layers = neurons.create_layers();
-  auto bias_layers = _biases.create_layers();
-  auto weight_layers = _weights.create_layers();
-
+static void forward_pass(const Input &input,
+                         const Layers<Neurons &> &neuron_layers,
+                         const Layers<const Biases &> &bias_layers,
+                         const Layers<const Weights &> &weight_layers) {
   init_input_neurons(neuron_layers.front(), input);
   for (auto [neuron_layer_pair, weight_layer, bias_layer] : std::views::zip(
            neuron_layers | std::views::pairwise, weight_layers, bias_layers)) {
@@ -202,7 +200,43 @@ static Output read_output_from_neurons(
       cur_neuron = calculate_neuron_forward(prev_layer_neurons, bias, weights);
     }
   }
+}
+
+static void backward_pass(const Output &expected_output,
+                          const Layers<Neurons &> &neuron_layers,
+                          const Layers<Biases &> &bias_layers,
+                          const Layers<Weights &> &weight_layers) {
+  assert(false);
+}
+
+Output Network::infer(const Input &input) const {
+  auto neurons = Neurons{};
+
+  auto neuron_layers = neurons.create_layers();
+  auto bias_layers = _biases.create_layers();
+  auto weight_layers = _weights.create_layers();
+
+  forward_pass(input, neuron_layers, bias_layers, weight_layers);
   return read_output_from_neurons(neuron_layers.back());
+}
+
+void Network::train(const std::atomic_bool &finish_requested) {
+  auto neurons = Neurons{};
+
+  auto neuron_layers = neurons.create_layers();
+  auto bias_layers = _biases.create_layers();
+  auto weight_layers = _weights.create_layers();
+
+  auto bias_layers_read_only = std::as_const(_biases).create_layers();
+  auto weight_layers_read_only = std::as_const(_weights).create_layers();
+
+  while (!finish_requested) {
+    auto input = generate_input();
+    forward_pass(input, neuron_layers, bias_layers_read_only,
+                 weight_layers_read_only);
+    auto expected_output = calculate_output(input);
+    backward_pass(expected_output, neuron_layers, bias_layers, weight_layers);
+  }
 }
 
 std::string to_string(const CannotOpenError &error) {

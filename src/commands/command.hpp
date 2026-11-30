@@ -1,9 +1,11 @@
 #pragma once
+
 #include "commands/arguments.hpp"
 #include "commands/exit_code.hpp"
 #include "commands/help_command.hpp"
 #include "commands/infer_command.hpp"
 #include "commands/new_command.hpp"
+#include "commands/train_command.hpp"
 
 #include <array>
 #include <concepts>
@@ -28,6 +30,7 @@ concept Command = requires(T command, Arguments arguments) {
 static_assert(Command<HelpCommand>);
 static_assert(Command<NewCommand>);
 static_assert(Command<InferCommand>);
+static_assert(Command<TrainCommand>);
 
 struct CommandInfo {
   std::string_view name;
@@ -57,6 +60,7 @@ template <Command... Commands> struct CommandList<std::variant<Commands...>> {
   }
 };
 
-using AnyCommand = std::variant<HelpCommand, NewCommand, InferCommand>;
+using AnyCommand =
+    std::variant<HelpCommand, NewCommand, InferCommand, TrainCommand>;
 
 } // namespace nn

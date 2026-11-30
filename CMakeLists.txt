@@ -11,8 +11,9 @@ option(NN_VECTORIZE_REPORT
 
 add_executable(nn-calculator
   src/commands/help_command.cpp
-  src/commands/infer_command.cpp
   src/commands/new_command.cpp
+  src/commands/infer_command.cpp
+  src/commands/train_command.cpp
   src/main.cpp
   src/network.cpp
   src/task.cpp

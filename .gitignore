@@ -1,3 +1,4 @@
-out/
 .cache/
 .claude/worktrees/
+out/
+tmp/

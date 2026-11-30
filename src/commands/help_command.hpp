@@ -20,7 +20,8 @@ public:
   ExitCode run() const;
 
 private:
-  explicit HelpCommand(std::optional<std::string_view> topic) : _topic(topic) {}
+  explicit HelpCommand(std::optional<std::string_view> topic) : _topic(topic) {
+  }
   std::optional<std::string_view> _topic;
 };
 

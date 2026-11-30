@@ -26,7 +26,8 @@ public:
 private:
   explicit NewCommand(std::filesystem::path out,
                       std::optional<std::uint32_t> seed)
-      : _out(std::move(out)), _seed(seed ? *seed : std::random_device()()) {}
+      : _out(std::move(out)), _seed(seed ? *seed : std::random_device()()) {
+  }
   std::filesystem::path _out;
   std::uint32_t _seed;
 };

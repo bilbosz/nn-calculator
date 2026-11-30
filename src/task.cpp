@@ -126,7 +126,9 @@ Input::from_string(const std::string &str) {
   return input;
 }
 
-std::string to_string(const EmptyLineError &) { return "the line is empty"; }
+std::string to_string(const EmptyLineError &) {
+  return "the line is empty";
+}
 
 std::string to_string(const InvalidOperandError &error) {
   return std::format("{:?} at column {} is not a whole number from {} to {}",

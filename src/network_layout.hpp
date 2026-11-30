@@ -44,9 +44,10 @@ constexpr Layout<N> make_layout(const std::array<std::size_t, N> &layer_sizes) {
   if (layer_span_offsets.back().second != count) {
     std::abort();
   }
-  if (!std::ranges::equal(
-          layer_span_offsets, layer_sizes, {},
-          [](SpanIndex layer) { return layer.second - layer.first; })) {
+  if (!std::ranges::equal(layer_span_offsets, layer_sizes, {},
+                          [](SpanIndex layer) {
+                            return layer.second - layer.first;
+                          })) {
     std::abort();
   }
   return Layout<N>{

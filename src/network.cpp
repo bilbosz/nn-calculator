@@ -36,8 +36,9 @@ Network Network::create(std::uint32_t seed) {
   auto rng = std::mt19937(seed);
   auto weights_distribution =
       std::uniform_real_distribution<Scalar>(WEIGHT_LOW, WEIGHT_HIGH);
-  std::ranges::generate(network._weights.values,
-                        [&] { return weights_distribution(rng); });
+  std::ranges::generate(network._weights.values, [&] {
+    return weights_distribution(rng);
+  });
 
   return network;
 }
@@ -160,7 +161,9 @@ static void init_input_neurons(const LayerSpan<Neurons &> input_layer_neurons,
   }
 }
 
-static Scalar sigmoid(Scalar x) { return 1.0f / (1.0f + std::exp(-x)); }
+static Scalar sigmoid(Scalar x) {
+  return 1.0f / (1.0f + std::exp(-x));
+}
 
 static Scalar
 calculate_neuron_forward(const LayerSpan<const Neurons &> prev_layer_neurons,

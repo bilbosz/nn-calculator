@@ -23,7 +23,8 @@ public:
 
 private:
   explicit TrainCommand(std::filesystem::path in, std::filesystem::path out)
-      : _in(std::move(in)), _out(std::move(out)) {}
+      : _in(std::move(in)), _out(std::move(out)) {
+  }
   std::filesystem::path _in;
   std::filesystem::path _out;
 };

@@ -19,6 +19,9 @@ int main(int argc, char *argv[]) {
   if (!command) {
     return std::to_underlying(command.error());
   }
-  return std::to_underlying(
-      std::visit([](auto &c) { return c.run(); }, *command));
+  return std::to_underlying(std::visit(
+      [](auto &c) {
+        return c.run();
+      },
+      *command));
 }

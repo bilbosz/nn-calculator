@@ -21,7 +21,8 @@ public:
   ExitCode run() const;
 
 private:
-  explicit InferCommand(std::filesystem::path in) : _in(std::move(in)) {}
+  explicit InferCommand(std::filesystem::path in) : _in(std::move(in)) {
+  }
   std::filesystem::path _in;
 };
 

@@ -63,7 +63,11 @@ std::string to_string(const TrailingDataError &error);
 // The message of whichever kind of failure the variant holds.
 template <typename... Errors>
 std::string to_string(const std::variant<Errors...> &error) {
-  return std::visit([](const auto &kind) { return to_string(kind); }, error);
+  return std::visit(
+      [](const auto &kind) {
+        return to_string(kind);
+      },
+      error);
 }
 
 } // namespace nn

@@ -86,9 +86,9 @@ Big things still to do, in the order we plan to do them. Tick items off as they 
 - [ ] Compare how well each of the four operators is learned
 - [ ] Save the trained network and load it back for use without training
 
-## 9. The secondary experiment: an exact calculator inside the network
+## 9. A secondary experiment (reference only, not a plan)
 
-Described in `CHAT.md`. The network from sections 1–8 is the baseline it is compared against.
+Not a current concern, and sections 1–8 are not shaped for it. The items below are one idea, an exact calculator inside the network, described in `CHAT.md`. The experiment will probably be different, so they are kept to refer to, not to work through.
 
 ### 9.1 The calculator module
 

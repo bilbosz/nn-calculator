@@ -44,13 +44,13 @@ Training is on the fly: every step generates random `a`, `b` and `op`, computes 
 ## Goals
 
 1. Main: get familiar with neural networks by building every part by hand (forward pass, loss, backpropagation, weight update).
-2. Secondary: put a hard-coded, exact calculator (add and multiply) inside the network, behind a learned gate, and study whether the network learns to use it. `CHAT.md` is the user's full hand-off note for this: the idea, prior art, the network with four heads, the losses, things to try and traps. Read it before working on section 9 of `TODO.md`. The plain network of the main goal is the baseline for that experiment.
+2. Secondary, later: an experiment on top of the finished plain network. What it will be is open.
 
-What the experiment needs from the main-goal code, so it is not painted into a corner:
+The secondary experiment is not a current concern. (the user, 2026-12-01)
 
-- The size of the last layer must not be fixed at 16. The experiment's last layer is 34 neurons (16 operand bits, 1 function bit, 1 gate, 16 own guess), and the final 16 output bits are computed from them outside the layers.
-- The backward pass must be able to start from "how much the loss changes with each last-layer neuron", supplied from outside, rather than having one loss built in. The experiment has two losses and a gate mix in front of the network's outputs.
-- `CHAT.md` assumed PyTorch and left the bit order open. Both are settled here: C++ from scratch, lowest bit first.
+- It places no requirements on the main-goal code. Do not shape that code for it, and do not raise it in lessons or reviews. Design the plain network for the plain network alone.
+- `CHAT.md` is reference material, not a plan to follow. It describes one idea: a hard-coded, exact calculator (add and multiply) inside the network, behind a learned gate. The user has a different idea in mind and the experiment will probably not look like this.
+- Section 9 of `TODO.md` lists the `CHAT.md` idea for the same reason: to refer to, not to work through.
 
 ## Technical constraints
 
@@ -255,7 +255,7 @@ Written by the user, 2026-11-30.
 | `cmake-variants.json` | Build types offered by `:CMakeSelectBuildType` (Debug, DebugAsan, RelWithDebInfo, Release). |
 | `.clangd` | clangd config: the include cleaner ignores `<cstdio>` and `<cstdlib>` (false positives from C macros). |
 | `TODO.md` | What is still to do. |
-| `CHAT.md` | The user's notes on the secondary experiment. |
+| `CHAT.md` | Reference notes on one idea for a secondary experiment. Not a plan. |
 | `src/main.cpp` | Entry point, command dispatch. |
 | `src/task.hpp` | Task data: operator, input, true result, bit counts. |
 | `src/task.cpp` | Input parsing and printing, random input, true result. |

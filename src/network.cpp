@@ -14,6 +14,7 @@
 #include <functional>
 #include <ios>
 #include <limits>
+#include <print>
 #include <random>
 #include <ranges>
 #include <span>
@@ -205,11 +206,38 @@ static void forward_pass(const Input &input,
   }
 }
 
+static Scalar get_loss(const LayerSpan<const Slopes &> output_slope_layer) {
+  return 0.5f * std::ranges::fold_left(
+                    output_slope_layer, 0.0f,
+                    [](const Scalar &sum, const Scalar &cur) -> Scalar {
+                      return sum + cur * cur;
+                    });
+}
+
+static void init_output_slopes(const Output &expected_output,
+                               const Layers<const Neurons &> &neuron_layers,
+                               const Layers<Slopes &> &slope_layers) {
+  const auto slopes_view = std::ranges::views::zip_transform(
+      [&](const std::size_t index, const Scalar neuron) -> Scalar {
+        auto target =
+            NEURON_LOW + (NEURON_HIGH - NEURON_LOW) *
+                             static_cast<Scalar>((static_cast<std::uint32_t>(
+                                                      expected_output.result) >>
+                                                  index) &
+                                                 1u);
+        return neuron - target;
+      },
+      std::ranges::views::iota(0uz), neuron_layers.back());
+  std::ranges::copy(slopes_view, slope_layers.back().begin());
+}
+
 static void backward_pass(const Output &expected_output,
-                          const Layers<Neurons &> &neuron_layers,
+                          const Layers<const Neurons &> &neuron_layers,
                           const Layers<Biases &> &bias_layers,
-                          const Layers<Weights &> &weight_layers) {
-  assert(false);
+                          const Layers<Weights &> &weight_layers,
+                          const Layers<Slopes &> &slope_layers) {
+  init_output_slopes(expected_output, neuron_layers, slope_layers);
+  std::println("{}", get_loss(slope_layers.back()));
 }
 
 Output Network::infer(const Input &input) const {
@@ -225,11 +253,14 @@ Output Network::infer(const Input &input) const {
 
 void Network::train(const std::atomic_bool &finish_requested) {
   auto neurons = Neurons{};
+  auto slopes = Slopes{};
 
   auto neuron_layers = neurons.create_layers();
   auto bias_layers = _biases.create_layers();
   auto weight_layers = _weights.create_layers();
+  auto slope_layers = slopes.create_layers();
 
+  auto neuron_layers_read_only = std::as_const(neurons).create_layers();
   auto bias_layers_read_only = std::as_const(_biases).create_layers();
   auto weight_layers_read_only = std::as_const(_weights).create_layers();
 
@@ -238,7 +269,8 @@ void Network::train(const std::atomic_bool &finish_requested) {
     forward_pass(input, neuron_layers, bias_layers_read_only,
                  weight_layers_read_only);
     auto expected_output = calculate_output(input);
-    backward_pass(expected_output, neuron_layers, bias_layers, weight_layers);
+    backward_pass(expected_output, neuron_layers_read_only, bias_layers,
+                  weight_layers, slope_layers);
   }
 }
 

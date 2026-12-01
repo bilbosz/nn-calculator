@@ -70,7 +70,7 @@ Big things still to do, in the order we plan to do them. Tick items off as they 
 
 ## 7. Training
 
-- [ ] Lesson: the loss, a single number for how wrong an answer is
+- [x] Lesson: the loss, a single number for how wrong an answer is
 - [ ] Lesson: backpropagation, how each weight contributed to the loss
 - [ ] Backward pass
 - [ ] Verify the backward pass against numerically estimated gradients (switch the scalar to `double` for this)

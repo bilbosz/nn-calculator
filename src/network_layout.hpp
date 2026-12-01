@@ -120,4 +120,15 @@ inline constexpr Layout WEIGHTS_LAYOUT = make_layout(WEIGHT_SIZES);
 static_assert(WEIGHTS_LAYOUT.count == 6'272uz);
 using Weights = Layered<WEIGHTS_LAYOUT>;
 
+using SlopeSizes = std::array<std::size_t, NEURONS_LAYOUT.SIZE - 1uz>;
+constexpr SlopeSizes get_slope_sizes() {
+  auto result = SlopeSizes{};
+  std::ranges::copy(NEURON_LAYER_SIZES | std::views::drop(1), result.begin());
+  return result;
+}
+inline constexpr SlopeSizes SLOPE_SIZES = get_slope_sizes();
+inline constexpr Layout SLOPE_LAYOUT = make_layout(SLOPE_SIZES);
+static_assert(SLOPE_LAYOUT.count == 144uz);
+using Slopes = Layered<SLOPE_LAYOUT>;
+
 } // namespace nn

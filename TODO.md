@@ -71,7 +71,8 @@ Big things still to do, in the order we plan to do them. Tick items off as they 
 ## 7. Training
 
 - [x] Lesson: the loss, a single number for how wrong an answer is
-- [ ] Lesson: backpropagation, how each weight contributed to the loss
+- [x] Lesson: backpropagation, how each weight contributed to the loss
+- [ ] Compile-time check (`static_assert`) that the steepness function is the slope of `sigmoid`, by comparing it with a numerically estimated slope
 - [ ] Backward pass
 - [ ] Verify the backward pass against numerically estimated gradients (switch the scalar to `double` for this)
 - [ ] Weight and bias update with a learning rate
@@ -81,8 +82,10 @@ Big things still to do, in the order we plan to do them. Tick items off as they 
 ## 8. Making it learn well
 
 - [ ] Release build for speed
+- [ ] The innermost loops over the weights: `zip` there stops GCC from vectorizing (measured 2026-12-02, about 3 times slower in Release); measure the real program and rewrite them with a single counter
 - [ ] Experiment with the number and width of the in-between layers
 - [ ] Experiment with the learning rate
+- [ ] Activation as one struct holding both the function and its steepness, so the two are written and picked together (the user's idea, 2026-12-02); decide whether the steepness is computed from the value or the sum, and whether the choice is per network or per layer
 - [ ] Compare how well each of the four operators is learned
 - [ ] Save the trained network and load it back for use without training
 

@@ -8,6 +8,8 @@ The user is learning neural networks (background: a few videos, no hands-on expe
 
 - Do not write or edit project source files (`src/`, `CMakeLists.txt`) unless explicitly asked. Explain what to build and why, then let the user write it.
 - Teach in small steps: one concept at a time, with the intuition first and the math second. Tie every formula to the line of code it will become.
+- Lessons are interactive and very simple (the user, 2026-12-01): one idea per message. Present the simplest idea first, show on a tiny example with numbers why it fails, then the fix. End with one question for the user and wait for the answer before the next idea. Do not give a road map of several steps in one message.
+- Name things concretely in lessons. Earlier explanations left unclear which layer "previous" means, that every layer's connections get slopes, and that neuron values do not change during the backward pass.
 - Do not hand over a spec of what to write (function lists, signatures, types, layouts). Name the goal and the concept, raise the questions the design has to answer, and let the user work out the design. Give specifics only when asked or when the user is stuck.
 - Short illustrative snippets in chat are fine; full solutions are not, unless the user asks or is stuck.
 - When the user shares code, review it: point out bugs and misunderstandings, and explain the reason, not just the fix.
@@ -103,6 +105,16 @@ cmake --build out/DebugAsan -j                              # build
 - **DebugAsan** is a build type of this project, not one of CMake's. (the user's names and split, 2026-11-26)
 - **Vectorization report:** `-DNN_VECTORIZE_REPORT=ON` (GCC only, off by default) adds `-fopt-info-vec-missed`: the loops the compiler could not vectorize, and why. The output is long; filter it by file name.
 
+### Speed of views
+
+Measured 2026-12-02 on a scratch copy of the forward pass (GCC 16, this machine). The user asked for this, to know what the views cost.
+
+- **Outer loops** (over layers, over the neurons of a layer): views cost nothing in Release.
+- **Innermost loop** (over the weights of one neuron): `zip` and `zip_transform` are not vectorized. The zip iterator ends when either of its ranges ends, so the loop has two exits and GCC reports "unsupported control flow in loop". A loop with one counter, `std::inner_product` or `std::transform_reduce` is vectorized and ran about 3 times faster (770 against 2,270 ns per forward pass).
+- **`-ffast-math` is needed too:** without it the compiler may not reorder a float sum, and no version is vectorized.
+- **Unoptimized builds:** the forward pass as written takes about 1.8 ms in DebugAsan, about 100 times longer than with plain index loops. Training runs belong in Release.
+- The code has not been changed for this. The item is in section 8 of `TODO.md`.
+
 ### Build gotchas
 
 - **Wrong values in the debugger:** when the user reports odd values seen in the debugger, first ask which build type is selected. With the address sanitizer, GCC 16 describes local variables to the debugger as an offset from a register that the code sometimes reuses, so the debugger at times shows wrong values for locals (seen as an all-zero `neurons` array in `infer` while the memory was right). This is why Debug and DebugAsan are separate builds.
@@ -156,7 +168,9 @@ All of this is in `network_layout.hpp`.
 - Both are free functions in `network.cpp` that take the arrays as `const Layers<...> &`. The forward pass asks for read-only biases and weights, the backward pass for writable ones. (2026-11-29)
 - An array of writable spans does not convert to an array of read-only spans, so `train` makes a second, read-only set with `std::as_const(_biases).create_layers()`.
 - `Network::train` takes the stop flag from its caller as `const std::atomic_bool &`. The flag is not a member, because an atomic member made `Network` impossible to move and a signal handler could not reach it there. (2026-11-29)
-- The backward pass is for now a stub that is `assert(false)`, so `train` aborts at its first step.
+- The loss is half the sum of squared differences between the output neurons and their targets, so the slope of an output neuron is `neuron - target`. `get_loss` computes the loss from those output slopes, so it has to run before they are changed. (the user's, 2026-12-01)
+- Slopes live in `Slopes`, a layered array with one slot per neuron that has something feeding it (the same shape as the biases, and for now the same type as `Biases`). It is working memory, created in `train` next to the neuron values. (the user's, 2026-12-01)
+- The backward pass is unfinished: it fills the output slopes (`init_output_slopes`) and prints the loss on every step, a temporary check. Nothing is updated yet, so training does not learn.
 
 ### Network file
 
@@ -260,9 +274,9 @@ Written by the user, 2026-11-30.
 | `src/task.hpp` | Task data: operator, input, true result, bit counts. |
 | `src/task.cpp` | Input parsing and printing, random input, true result. |
 | `src/task_error.hpp` | Input parsing errors. |
-| `src/network_layout.hpp` | Scalar alias, layer sizes (`NEURON_LAYER_SIZES`), `Layout` and `make_layout`, `Layered`, `LayerSpan`, `Layers`, `AnyLayered`, and the `Neurons` / `Biases` / `Weights` types. |
+| `src/network_layout.hpp` | Scalar alias, layer sizes (`NEURON_LAYER_SIZES`), `Layout` and `make_layout`, `Layered`, `LayerSpan`, `Layers`, `AnyLayered`, and the `Neurons` / `Biases` / `Weights` / `Slopes` types. |
 | `src/network.hpp` | `Network` class. |
-| `src/network.cpp` | `create`, `save`, `load`, `infer`, `train`, the forward pass, the backward pass (a stub for now). |
+| `src/network.cpp` | `create`, `save`, `load`, `infer`, `train`, the forward pass, the loss, the backward pass (unfinished). |
 | `src/network_error.hpp` | Error structs and the `SaveError` / `LoadError` variants. |
 | `src/commands/arguments.hpp` | `Arguments`: the command-line arguments after the command name. |
 | `src/commands/exit_code.hpp` | `ExitCode`. |

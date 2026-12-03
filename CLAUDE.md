@@ -46,13 +46,15 @@ Training is on the fly: every step generates random `a`, `b` and `op`, computes 
 ## Goals
 
 1. Main: get familiar with neural networks by building every part by hand (forward pass, loss, backpropagation, weight update).
-2. Secondary, later: an experiment on top of the finished plain network. What it will be is open.
+2. Secondary: an experiment on top of the plain network. An exact calculator sits in a middle layer, next to ordinary neurons, and the network learns to use it without a gate and without a helper loss. (the user's idea, 2026-12-03)
 
-The secondary experiment is not a current concern. (the user, 2026-12-01)
+The experiment is in design since 2026-12-03, when the user opened the discussion. Nothing is built.
 
-- It places no requirements on the main-goal code. Do not shape that code for it, and do not raise it in lessons or reviews. Design the plain network for the plain network alone.
-- `CHAT.md` is reference material, not a plan to follow. It describes one idea: a hard-coded, exact calculator (add and multiply) inside the network, behind a learned gate. The user has a different idea in mind and the experiment will probably not look like this.
-- Section 9 of `TODO.md` lists the `CHAT.md` idea for the same reason: to refer to, not to work through.
+- **`EXPERIMENT.md`** holds the idea, the rules tried for the backward pass, the open questions and where the discussion stopped. Read it before continuing the discussion, and keep it current as the design moves.
+- **Section 9 of `TODO.md`** lists the design questions. Build items are added once the design is settled.
+- **The earlier idea is dropped:** a calculator behind a learned gate, with four heads and a helper loss, described in `CHAT.md`. The user called it not interesting and had the file removed (2026-12-03). Do not bring it back.
+- **Experiment lessons follow the same rules as the others:** one idea per message, a tiny example with numbers, one question at the end, and the user works out the design.
+- **The plain network is not shaped for it.** The rule from 2026-12-01 stands until the user decides to build the experiment: design the plain network for the plain network alone, and do not raise the experiment in reviews of that code.
 
 ## Technical constraints
 
@@ -170,7 +172,11 @@ All of this is in `network_layout.hpp`.
 - `Network::train` takes the stop flag from its caller as `const std::atomic_bool &`. The flag is not a member, because an atomic member made `Network` impossible to move and a signal handler could not reach it there. (2026-11-29)
 - The loss is half the sum of squared differences between the output neurons and their targets, so the slope of an output neuron is `neuron - target`. `get_loss` computes the loss from those output slopes, so it has to run before they are changed. (the user's, 2026-12-01)
 - Slopes live in `Slopes`, a layered array with one slot per neuron that has something feeding it (the same shape as the biases, and for now the same type as `Biases`). It is working memory, created in `train` next to the neuron values. (the user's, 2026-12-01)
-- The backward pass is unfinished: it fills the output slopes (`init_output_slopes`) and prints the loss on every step, a temporary check. Nothing is updated yet, so training does not learn.
+- The backward pass is finished and training learns. (the user, 2026-12-03)
+  - It walks the layers from last to first and changes each bias and weight in place, one example per step, with the fixed `LEARNING_RATE` of 0.1.
+  - A weight passes its slope on to the earlier layer before it is changed.
+  - Nothing reports progress: `get_loss` is not called for now (`[[maybe_unused]]`).
+- First result, as the user saw it (2026-12-03): add, xor and copy are learned well, multiply only on the outermost answer bits. There are no measured numbers yet, because `eval` is not written.
 
 ### Network file
 
@@ -269,14 +275,14 @@ Written by the user, 2026-11-30.
 | `cmake-variants.json` | Build types offered by `:CMakeSelectBuildType` (Debug, DebugAsan, RelWithDebInfo, Release). |
 | `.clangd` | clangd config: the include cleaner ignores `<cstdio>` and `<cstdlib>` (false positives from C macros). |
 | `TODO.md` | What is still to do. |
-| `CHAT.md` | Reference notes on one idea for a secondary experiment. Not a plan. |
+| `EXPERIMENT.md` | The secondary experiment: the idea, the state of the design, the open questions. |
 | `src/main.cpp` | Entry point, command dispatch. |
 | `src/task.hpp` | Task data: operator, input, true result, bit counts. |
 | `src/task.cpp` | Input parsing and printing, random input, true result. |
 | `src/task_error.hpp` | Input parsing errors. |
 | `src/network_layout.hpp` | Scalar alias, layer sizes (`NEURON_LAYER_SIZES`), `Layout` and `make_layout`, `Layered`, `LayerSpan`, `Layers`, `AnyLayered`, and the `Neurons` / `Biases` / `Weights` / `Slopes` types. |
 | `src/network.hpp` | `Network` class. |
-| `src/network.cpp` | `create`, `save`, `load`, `infer`, `train`, the forward pass, the loss, the backward pass (unfinished). |
+| `src/network.cpp` | `create`, `save`, `load`, `infer`, `train`, the forward pass, the loss, the backward pass with the weight and bias update. |
 | `src/network_error.hpp` | Error structs and the `SaveError` / `LoadError` variants. |
 | `src/commands/arguments.hpp` | `Arguments`: the command-line arguments after the command name. |
 | `src/commands/exit_code.hpp` | `ExitCode`. |

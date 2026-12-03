@@ -73,10 +73,10 @@ Big things still to do, in the order we plan to do them. Tick items off as they 
 - [x] Lesson: the loss, a single number for how wrong an answer is
 - [x] Lesson: backpropagation, how each weight contributed to the loss
 - [ ] Compile-time check (`static_assert`) that the steepness function is the slope of `sigmoid`, by comparing it with a numerically estimated slope
-- [ ] Backward pass
+- [x] Backward pass
 - [ ] Verify the backward pass against numerically estimated gradients (switch the scalar to `double` for this)
-- [ ] Weight and bias update with a learning rate
-- [ ] Training loop: random input, true result, forward, backward, update
+- [x] Weight and bias update with a learning rate
+- [x] Training loop: random input, true result, forward, backward, update
 - [ ] Progress report: loss, bits correct, whole answers correct, per operator
 
 ## 8. Making it learn well
@@ -89,42 +89,16 @@ Big things still to do, in the order we plan to do them. Tick items off as they 
 - [ ] Compare how well each of the four operators is learned
 - [ ] Save the trained network and load it back for use without training
 
-## 9. A secondary experiment (reference only, not a plan)
+## 9. The experiment: an exact calculator in a middle layer
 
-Not a current concern, and sections 1–8 are not shaped for it. The items below are one idea, an exact calculator inside the network, described in `CHAT.md`. The experiment will probably be different, so they are kept to refer to, not to work through.
+Described in `EXPERIMENT.md`. In design since 2026-12-03; nothing is built, and sections 1–8 are not shaped for it. The items here are design questions. Build items are added once the design is settled.
 
-### 9.1 The calculator module
-
-- [ ] Hard-coded, exact, no trainable values: two 8-bit operands and one function bit (add or multiply) in, 16 bits out
-- [ ] Test it against `calculate_output` for add and multiply
-
-### 9.2 The network around it
-
-- [ ] One in-between layer reading the 18 input bits
-- [ ] Four heads on top of it: operand bits (16), function bit (1), gate (1), the network's own guess (16)
-- [ ] Operand and function bits thresholded to 0 or 1 before they enter the calculator
-- [ ] Output = gate × calculator result + (1 − gate) × own guess
-- [ ] No gradient passes through the calculator
-
-### 9.3 Losses
-
-- [ ] Main loss: output bits against the true result
-- [ ] Auxiliary loss: operand bits and function bit against the true ones, on add and multiply examples only
-- [ ] Gate has no target of its own; it learns only from the main loss
-- [ ] Lesson: how the gradient flows through the gate mix, and why it stops at the calculator
-
-### 9.4 Things to try
-
-- [ ] Gate value per operator: near 1 for add and multiply, near 0 for xor and copy?
-- [ ] Remove the auxiliary loss: does the gate shut everywhere (gate collapse)?
-- [ ] Make add and multiply only 10% of the examples: does the gate still learn to open?
-- [ ] Shrink the in-between layer until multiply fails without the calculator but works with it
-- [ ] On copy examples, check the gate to see whether the network copies by itself or uses a + 0 through the calculator
-- [ ] Hold out combinations (for example both numbers 128 or more), train without them, test on exactly those
-
-### 9.5 Parked for later
-
-- [ ] "Pick and compute": four numbers and an instruction saying which two to use
-- [ ] Chaining: a second calculator layer, trained on (a + b) × c
-- [ ] Decimal input with a decimal calculator
-- [ ] Memory module, and a result carried across tokens, once a sequence model is involved
+- [x] The idea: a calculator in one middle layer, next to ordinary neurons, with no gate and no helper loss
+- [x] Backward pass, first rule: an expected result at the calculator's output, a picked combination of inputs as the target (weak slopes turned out to be the trouble)
+- [x] Backward pass, current rule: blame each calculator input bit by flipping it and weighing the output changes with their slopes
+- [ ] Decide whether the blame from flipping replaces the expected result and the picked combination (where the discussion stopped)
+- [ ] Each input bit is tested alone: what that misses when several bits would have to change together
+- [ ] How the blame of an input bit becomes the slope of the neuron behind it
+- [ ] What the calculator computes, and how many bits go in and come out
+- [ ] Which layer it sits in, and how many ordinary neurons are beside it
+- [ ] How to measure the result against the plain network (needs `eval` from section 4)

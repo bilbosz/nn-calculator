@@ -91,14 +91,26 @@ Big things still to do, in the order we plan to do them. Tick items off as they 
 
 ## 9. The experiment: an exact calculator in a middle layer
 
-Described in `EXPERIMENT.md`. In design since 2026-12-03; nothing is built, and sections 1–8 are not shaped for it. The items here are design questions. Build items are added once the design is settled.
+Described in `EXPERIMENT.md`. Claude wrote and ran a reference implementation on 2026-12-04, in `experiment/`. The user has not built their own version, and sections 1–8 are not shaped for it.
+
+### 9.1 Answered by the reference runs
 
 - [x] The idea: a calculator in one middle layer, next to ordinary neurons, with no gate and no helper loss
-- [x] Backward pass, first rule: an expected result at the calculator's output, a picked combination of inputs as the target (weak slopes turned out to be the trouble)
-- [x] Backward pass, current rule: blame each calculator input bit by flipping it and weighing the output changes with their slopes
-- [ ] Decide whether the blame from flipping replaces the expected result and the picked combination (where the discussion stopped)
-- [ ] Each input bit is tested alone: what that misses when several bits would have to change together
-- [ ] How the blame of an input bit becomes the slope of the neuron behind it
-- [ ] What the calculator computes, and how many bits go in and come out
-- [ ] Which layer it sits in, and how many ordinary neurons are beside it
-- [ ] How to measure the result against the plain network (needs `eval` from section 4)
+- [x] What the calculator computes: multiplication only, 8 bits for each operand, 16 bits out (the user, 2026-12-04)
+- [x] Backward rule: flip each calculator input bit and weigh the output changes with their slopes, keeping direction and strength. The only rule that both finds and keeps a working calculator
+- [x] The expected result with a picked combination (the first rule): does not work
+- [x] Direction against direction and strength: every direction-only rule failed
+- [x] Logic gates (the Karnaugh question): no gain over flipping for hard bits, and less accurate
+- [x] Which layer: the second of three in-between layers works; the third does not
+- [x] How to measure: whole answers right per operator, and how often the calculator's output is exactly `a * b`
+- [x] What it needs besides the rule: a starting wiring from the calculator's output to the answer, and multiplication trained first
+
+### 9.2 Open
+
+- [ ] Why two ordinary layers in front of the calculator fail
+- [ ] The dead spot at 0 × 0: each input bit is tested alone; try flipping two bits together
+- [ ] What the calculator is fed on add, xor and copy examples
+- [ ] Whether the one-sided estimate is the reason the slope-based flip rule finds what the measured one does not
+- [ ] A way to do without the starting wiring or without the multiplication-first phase
+- [ ] More than one calculator, and operations other than multiplication
+- [ ] Decide whether the user builds their own version in `src/`

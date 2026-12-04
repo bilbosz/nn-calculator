@@ -1,0 +1,228 @@
+#include "calculator.hpp"
+#include "evaluation.hpp"
+#include "multiplier_circuit.hpp"
+#include "network.hpp"
+#include "operand_rules.hpp"
+#include "options.hpp"
+#include "task.hpp"
+
+#include <algorithm>
+#include <array>
+#include <chrono>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <print>
+#include <random>
+#include <string>
+#include <utility>
+#include <vector>
+
+using namespace experiment;
+
+static void print_header(const Task &task) {
+  auto header = std::string{"header\tstep\tloss"};
+  for (const auto op : task.operators) {
+    const auto ch = OPERATOR_CHARS[std::to_underlying(op)];
+    header += std::format("\t{0}bits\t{0}answers", ch);
+  }
+  header += "\tcalculator\toperands";
+  std::println("{}", header);
+}
+
+static void print_row(const Task &task, std::uint64_t step,
+                      const Evaluation &evaluation) {
+  auto row = std::format("row\t{}\t{:.4f}", step, evaluation.mean_loss());
+  for (const auto op : task.operators) {
+    row += std::format("\t{:.4f}\t{:.4f}",
+                       evaluation.bit_accuracy(op, task.result_bits()),
+                       evaluation.answer_accuracy(op));
+  }
+  row += std::format("\t{:.4f}\t{:.4f}", evaluation.calculator_accuracy(),
+                     evaluation.operand_agreement());
+  std::println("{}", row);
+}
+
+static void print_counts(std::string_view tag,
+                         const std::vector<std::uint64_t> &counts,
+                         std::uint64_t examples) {
+  if (counts.empty() || examples == 0) {
+    return;
+  }
+  auto line = std::string{tag};
+  for (const auto count : counts) {
+    line += std::format("\t{:.3f}", static_cast<double>(count) /
+                                        static_cast<double>(examples));
+  }
+  std::println("{}", line);
+}
+
+static void
+print_per_operator(std::string_view tag, const Task &task,
+                   const Evaluation &evaluation,
+                   const std::array<std::uint64_t, OPERATOR_COUNT> &counts) {
+  auto line = std::string{tag};
+  for (const auto op : task.operators) {
+    const auto index = std::to_underlying(op);
+    line += std::format(
+        "\t{}\t{:.3f}", OPERATOR_CHARS[index],
+        static_cast<double>(counts[index]) /
+            static_cast<double>(evaluation.operators[index].examples));
+  }
+  std::println("{}", line);
+}
+
+static int train(const Options &options) {
+  const auto task = Task{options.operand_bits, options.operators};
+  const auto calculator = Calculator{options.operand_bits};
+
+  auto neuron_counts = std::vector<std::size_t>{task.input_bits()};
+  neuron_counts.append_range(options.hidden_layers);
+  neuron_counts.push_back(task.result_bits());
+
+  auto placement = std::optional<CalculatorPlacement>{};
+  if (options.rule != Rule::PLAIN) {
+    placement = CalculatorPlacement{options.calculator_layer - 1, calculator};
+  }
+
+  auto network = Network::create(neuron_counts, placement, options.seed);
+  if (placement && options.calculator_to_answer != 0.0f) {
+    network.wire_calculator_to_answer(options.calculator_to_answer);
+  }
+  auto rules = OperandRules(calculator);
+  auto pass = Pass(network);
+  auto example_rng = std::mt19937(options.seed ^ 0x9e3779b9u);
+  auto sampling_rng = std::mt19937(options.seed ^ 0x7f4a7c15u);
+  const auto true_operands = options.rule == Rule::ORACLE;
+  const auto calculator_input = CalculatorInput{
+      .true_operands = true_operands,
+      .sampling_rng = options.sample_inputs ? &sampling_rng : nullptr,
+  };
+  const auto first_task = Task{
+      options.operand_bits,
+      options.first_operators.empty() ? options.operators
+                                      : options.first_operators,
+  };
+
+  std::println("config\t{}", options.summary());
+  print_header(task);
+  print_row(task, 0, evaluate(network, task, true_operands, pass));
+
+  const auto started = std::chrono::steady_clock::now();
+  const auto report_every =
+      std::max<std::uint64_t>(1, options.steps / options.reports);
+  auto evaluation = Evaluation{};
+  for (auto step = std::uint64_t{1}; step <= options.steps; ++step) {
+    const auto example = step <= options.first_steps
+                             ? first_task.random_example(example_rng)
+                             : task.random_example(example_rng);
+    const auto settings = TrainingSettings{
+        .learning_rate = options.learning_rate,
+        .rule = step <= options.helper_steps ? Rule::HELPER : options.rule,
+        .calculator_scale = options.calculator_scale,
+    };
+    forward_pass(network, task, example, calculator_input, pass);
+    backward_pass(network, task, example, settings, rules, pass);
+
+    if (step % report_every == 0 || step == options.steps) {
+      evaluation = evaluate(network, task, true_operands, pass);
+      print_row(task, step, evaluation);
+    }
+  }
+
+  const auto seconds =
+      std::chrono::duration<double>(std::chrono::steady_clock::now() - started)
+          .count();
+  print_counts(
+      "multiply-bits", evaluation.multiply_correct_per_bit,
+      evaluation.operators[std::to_underlying(Operator::MULTIPLY)].examples);
+  print_counts("operands-straight", evaluation.operand_matches_straight,
+               evaluation.calculator_examples);
+  print_counts("operands-swapped", evaluation.operand_matches_swapped,
+               evaluation.calculator_examples);
+  print_counts("operands-ones", evaluation.operand_ones,
+               evaluation.calculator_examples);
+  if (placement) {
+    print_per_operator("calculator-gives-zero", task, evaluation,
+                       evaluation.calculator_gives_zero);
+    print_per_operator("calculator-gives-product", task, evaluation,
+                       evaluation.calculator_gives_product);
+  }
+  std::println("seconds\t{:.1f}", seconds);
+  return 0;
+}
+
+static int self_test(const Options &options) {
+  const auto calculator = Calculator{options.operand_bits};
+  auto circuit = MultiplierCircuit(options.operand_bits);
+  const auto inputs = calculator.input_bits();
+  const auto outputs = calculator.output_bits();
+  const auto combinations = Bits{1} << inputs;
+
+  auto wrong_products = std::uint64_t{0};
+  auto real_effects = std::uint64_t{0};
+  auto real_effects_seen = std::uint64_t{0};
+  auto real_effects_reversed = std::uint64_t{0};
+  auto real_effects_missed = std::uint64_t{0};
+  auto no_effects = std::uint64_t{0};
+  auto no_effects_invented = std::uint64_t{0};
+
+  auto one_output = std::vector<Scalar>(outputs);
+  auto gate_slopes = std::vector<Scalar>(inputs);
+  for (auto bits = Bits{0}; bits < combinations; ++bits) {
+    const auto product = calculator.run(bits);
+    if (circuit.run(bits) != product) {
+      ++wrong_products;
+    }
+    for (auto output = 0uz; output < outputs; ++output) {
+      std::ranges::fill(one_output, 0.0f);
+      one_output[output] = 1.0f;
+      circuit.slopes_of_inputs(one_output, gate_slopes);
+      for (auto input = 0uz; input < inputs; ++input) {
+        const auto flipped = bits ^ (Bits{1} << input);
+        const auto flip_slope =
+            (bit_as_scalar(calculator.run(flipped), output) -
+             bit_as_scalar(product, output)) /
+            (bit_as_scalar(flipped, input) - bit_as_scalar(bits, input));
+        const auto gate_slope = gate_slopes[input];
+        if (flip_slope == 0.0f) {
+          ++no_effects;
+          no_effects_invented += gate_slope != 0.0f;
+        } else {
+          ++real_effects;
+          real_effects_seen += gate_slope * flip_slope > 0.0f;
+          real_effects_reversed += gate_slope * flip_slope < 0.0f;
+          real_effects_missed += gate_slope == 0.0f;
+        }
+      }
+    }
+  }
+
+  const auto share = [](std::uint64_t part, std::uint64_t whole) {
+    return 100.0 * static_cast<double>(part) / static_cast<double>(whole);
+  };
+  std::println("multiplier circuit: {} gates for {} x {} bits",
+               circuit.gate_count(), options.operand_bits,
+               options.operand_bits);
+  std::println("wrong products: {} of {}", wrong_products, combinations);
+  std::println("flips that change an output bit: {}", real_effects);
+  std::println("  gates agree on the direction: {:.2f}%",
+               share(real_effects_seen, real_effects));
+  std::println("  gates say the opposite:       {:.2f}%",
+               share(real_effects_reversed, real_effects));
+  std::println("  gates say nothing happens:    {:.2f}%",
+               share(real_effects_missed, real_effects));
+  std::println("flips that leave an output bit alone: {}", no_effects);
+  std::println("  gates invent an effect:       {:.2f}%",
+               share(no_effects_invented, no_effects));
+  return wrong_products == 0 ? 0 : 1;
+}
+
+int main(int argc, char **argv) {
+  const auto options = Options::parse(argc, argv);
+  if (!options) {
+    std::print(stderr, "\n{}", Options::usage());
+    return 2;
+  }
+  return options->self_test ? self_test(*options) : train(*options);
+}

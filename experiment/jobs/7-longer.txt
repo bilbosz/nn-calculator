@@ -1,0 +1,2 @@
+middle-multiply-first-long-4 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --first-operators * --first-steps 300000 --seed 4 --steps 12000000
+multiply-first-long-8 --rule flip-strength --layers 64,64 --calculator-to-answer 4 --first-operators * --first-steps 300000 --seed 8 --steps 12000000

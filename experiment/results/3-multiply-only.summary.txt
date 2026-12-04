@@ -1,0 +1,10 @@
+runs named                         runs calc>=99.9   *>=99.9       +       *       ^       =    calc
+plain                                 8          0         0       -    1.6%       -       -    0.0%
+unwired-flip-strength                 8          0         0       -    0.3%       -       -    0.0%
+wired-best-direction                  4          0         0       -    0.5%       -       -    0.0%
+wired-best-strength                   4          0         0       -    0.5%       -       -    0.2%
+wired-flip-direction                  8          0         0       -    0.0%       -       -    0.8%
+wired-flip-strength                   8          7         7       -   87.5%       -       -   87.5%
+wired-gates                           8          0         0       -    0.4%       -       -    0.0%
+wired-trial-direction                 8          0         0       -   22.4%       -       -   22.5%
+wired-trial-strength                  8          0         0       -    0.0%       -       -    0.0%

@@ -1,9 +1,9 @@
 # EXPERIMENT.md: an exact calculator in a middle layer
 
-Notes on the secondary experiment, so that the idea and the state of the discussion are not lost.
+Notes on the secondary experiment: the idea, what Claude's reference runs showed, and what is still open.
 
-- **State:** in design since 2026-12-03. Nothing is built.
-- **Decided:** only what this file marks as decided. The rest is the discussion so far.
+- **State:** a reference implementation exists in `experiment/`, written and run by Claude on 2026-12-04 at the user's request. The user has not built their own version.
+- **Kind of result:** measurements on one small task, with 3 to 16 random seeds per setup. They show what happened here, not a general law.
 - **Replaces:** the earlier idea in `CHAT.md` (a gate, four heads and a helper loss). The user dropped it as not interesting on 2026-12-03. That file is still in git history, last in commit `289d100`.
 
 ## The idea
@@ -16,39 +16,271 @@ The user's, 2026-12-03.
 - **Inputs:** some neurons feed the calculator. Their values have to become bits on the way in.
 - **Outputs:** the calculator's output bits are read by the next layer through ordinary weights, like any neuron value.
 - **No gate, no helper loss:** the network uses the calculator by itself. Nothing tells it when to use it or what to put in.
-- **What plays the gate's role (Claude's remark):** the weights that leave the calculator's output bits. Weights near zero mean "not used".
+- **One operation:** the calculator only multiplies. Multiplication is the one operator the plain network cannot learn. (the user, 2026-12-04)
+- **Backward pass:** flip one calculator input bit, see which output bits change, and blame the input bit by that. It is done on the fly, during the backward pass. (the user, 2026-12-03 and 2026-12-04)
 
 The forward pass is the easy part. The backward pass is the experiment: the calculator has no slope, so ordinary backpropagation stops at it.
 
-## The plain network to compare against
+## The answer in short
 
-The state on 2026-12-03.
+It works, under three conditions, and only with one of the rules tried.
+
+| Network | Multiply, whole answers right | Add | Xor | Copy |
+|---|---|---|---|---|
+| Plain, 18-64-64-64-16 | 4.4% | 99.3% | 99.8% | 100.0% |
+| The same with the calculator in the middle layer | 99.0% | 99.9% | 99.9% | 100.0% |
+
+The second row is the mean of 16 seeds. In all 16 the calculator's output was exactly `a * b` on at least 99.89% of the multiply examples. Whole multiply answers were at least 99.89% right in 15 of them. The last one stood at 85% and reached 100% when trained three times longer.
+
+The three conditions:
+
+1. **The rule keeps direction and strength.** Every direction-only rule failed.
+2. **The calculator's output starts out wired to the answer.** Without that starting wiring nothing was learned in any setup.
+3. **Multiplication is trained first**, for a short phase, before the other operators join. Without it 2 of 8 seeds worked, with it all 16.
+
+And one limit: with two ordinary layers in front of the calculator it never worked.
+
+## The reference implementation
+
+All of it is in `experiment/`; `experiment/README.md` says how to build and run it.
+
+### The network
 
 | | |
 |---|---|
-| Layers | 18, 64, 64, 16 |
-| Activation | sigmoid |
-| Learning rate | 0.1 |
-| Examples per step | 1 |
+| Task | the same as the plain network: 18 input bits, 16 answer bits, four operators |
+| Layers | 18, 64, 64, 16 or 18, 64, 64, 64, 16 |
+| Training | as in `src/`: sigmoid, one example per step, learning rate 0.1, weights start between −0.5 and 0.5 |
+| Calculator layer | 48 ordinary neurons and 16 calculator input neurons |
+| Calculator input | a neuron value of 0.5 or more is a 1 bit; 8 bits for each operand, lowest first |
+| Calculator output | the 16 bits of the product, as values 0.0 or 1.0 |
+| What the next layer sees | the 48 ordinary neurons and the 16 output bits; it does not see the 16 input neurons |
 
-The user's result after training:
+So the calculator layer has as many neurons, and the next layer as many weights, as in a plain network of the same shape.
 
-| Operator | Learned |
+### The rules
+
+A rule turns the 16 slopes that arrive at the calculator's output bits into slopes for the 16 input neurons. From there back to the network's input, the backward pass is the ordinary one.
+
+| Rule | What it does | Uses |
+|---|---|---|
+| `flip-strength` | Flip one input bit, run the calculator again, add up `change × slope` over the output bits. That sum is the estimated loss change, and it becomes the slope of the input neuron. | direction and strength |
+| `flip-direction` | The same test. If the estimate says the flip helps, the flipped bit is the neuron's target, otherwise the current bit. Slope = `neuron − target`. | direction only |
+| `trial-strength` | Flip one input bit, run the calculator and the later layers again, and measure the real change of the loss. That becomes the slope. | direction and strength |
+| `trial-direction` | The same measurement, used as in `flip-direction`. | direction only |
+| `best-strength` | Search all 65,536 input combinations for the one whose product has the lowest slope-weighted cost. That combination is the target. | strength to choose, then a full-strength push |
+| `best-direction` | The same search with every slope cut to +1 or −1: the combination whose product is closest to the result the slopes point at. This is the user's first rule. | direction only |
+| `gates` | The multiplier written as 320 logic gates (AND = `a × b`, XOR = `a + b − 2ab`), and the chain rule through them. | direction and strength |
+
+Rules for comparison:
+
+| Rule | What it does |
 |---|---|
-| add | well |
-| xor | well |
-| copy `a` | well |
-| multiply | only the outermost answer bits |
+| `plain` | no calculator |
+| `frozen` | calculator present, its input neurons get no slope |
+| `oracle` | the calculator is fed the true `a` and `b` |
+| `helper` | the input neurons are aimed at the true `a` and `b`, which is a helper loss |
 
-Why multiply fails in the middle (the user's reason, with Claude's detail):
+### The starting wiring
 
-- **Lowest bit:** it is just `a0 AND b0`.
-- **Highest bits:** they are mostly decided by the top bits of `a` and `b`, the rough size of the product.
-- **Middle bits:** each gets a contribution from every input bit, plus the carries from all the columns below.
+An option, `--calculator-to-answer W`. Before training, the weight from calculator output bit j to answer bit j is set to `W`, and the bias of that answer neuron to `−W / 2`. With a layer in between, the bit is carried through neuron j of that layer in the same way. Every other weight is random as usual.
 
-These are observations, not measured numbers. `eval` (section 4 of `TODO.md`) is not written yet, and the experiment needs its numbers to compare against.
+- It is a starting point, not a training signal. Training may change these weights like any others.
+- It tells the network where the calculator's result belongs. It does not tell it what to feed in.
 
-## The backward pass
+### Multiplication first
+
+An option, `--first-operators '*' --first-steps N`. For the first `N` steps every example is a multiplication. After that all four operators are drawn as usual.
+
+## Results
+
+The tables are from `experiment/results/`, made by the job files in `experiment/jobs/`. Details such as single bits or single operators come from the full output of the runs, which is not stored; running a job file again gives the same numbers.
+
+- **"Calculator right"** means its output is exactly `a * b` on at least 99.9% of all 65,536 multiply examples.
+- **Percentages** are means over the seeds.
+
+### 1. From random weights, with nothing added
+
+18-64-64-16, the calculator in the second in-between layer, all four operators, 5 million steps (2 million for the two `best` rules), 3 seeds each.
+
+| Rule | Multiply answers | Calculator right |
+|---|---|---|
+| `plain` | 3.4% | – |
+| `oracle` | 100% | 3 of 3 |
+| `helper` | 100% | 3 of 3 |
+| `frozen` | 2.5% | 0 of 3 |
+| `flip-strength` | 2.6% | 0 of 3 |
+| `flip-direction` | 2.7% | 0 of 3 |
+| `trial-strength` | 2.7% | 0 of 3 |
+| `trial-direction` | 2.8% | 0 of 3 |
+| `best-strength` | 2.0% | 0 of 3 |
+| `best-direction` | 2.0% | 0 of 3 |
+| `gates` | 2.9% | 0 of 3 |
+
+- The network uses a correct calculator when it has one (`oracle`, `helper`).
+- No rule finds the right inputs. The calculator's input bits stay at chance against `a` and `b`.
+- The plain network's multiply, bit by bit (lowest first, one seed): 100%, 100%, 100%, 99%, 91%, 64%, 54%, 52%, 52%, 53%, 58%, 70%, 92%, 97%, 99%, 100%. This is the user's observation of 2026-12-03 in numbers: the outer bits are learned, the middle ones are a coin flip.
+
+### 2. Keeping a calculator that already works
+
+The same setup. The first million steps use `helper`, which sets the calculator up correctly. Then the helper is removed and the rule takes over for 4 million steps.
+
+| Rule | Calculator right at the end | What happened |
+|---|---|---|
+| `flip-strength` | 3 of 3 | stays right, and repairs small slips |
+| `trial-strength` | 3 of 3 | stays right |
+| `trial-direction` | 2 of 3 | one seed lost it |
+| `frozen` | 0 of 3 | drifts away slowly, to 52% on average |
+| `flip-direction` | 0 of 3 | lost at once, all inputs go to 0 |
+| `best-strength`, `best-direction` | 0 of 3 each | lost at once |
+| `gates` | 0 of 3 | lost at once |
+
+- `frozen` drifting shows that a working calculator needs upkeep: the earlier layers keep changing, and the input neurons move with them.
+- `flip-direction` shows the trouble discussed on 2026-12-03. Near the right answer every slope is tiny. Read by direction alone, a slope of −0.0001 still means "flip this bit", at full strength.
+
+### 3. Multiplication only, the calculator as the only route
+
+16 input bits, 64 neurons, then 16 calculator input neurons and nothing beside them, then the 16 answer neurons. 8 seeds each (4 for the two `best` rules).
+
+| Setup | Calculator right |
+|---|---|
+| `plain`, same shape | – (1.6% of answers right) |
+| `flip-strength`, no starting wiring | 0 of 8 |
+| `flip-strength`, starting wiring 4 | 7 of 8 |
+| `flip-direction`, starting wiring 4 | 0 of 8 |
+| `trial-strength`, starting wiring 4 | 0 of 8 |
+| `trial-direction`, starting wiring 4 | 0 of 8 (two seeds reach about 88%) |
+| `best-strength`, `best-direction`, starting wiring 4 | 0 of 4 each |
+| `gates`, starting wiring 4 | 0 of 8 |
+
+- This is the comparison of direction against direction and strength, under conditions where learning is possible. Only `flip-strength` learns.
+- When it works it is fast. In one run the share of input bits that equal `a` and `b` went 51%, 66%, 74%, 79%, 80%, 85%, 92% and then 100%, measured every 10,000 steps. The calculator itself was right on under 4% of the examples until step 50,000, on 28% at step 60,000 and on all of them at step 70,000: a slow climb and then a snap.
+- The one failed seed ended with input bits that agree with `a` on 50% to 69% of the examples and with `b` about as often, so with neither.
+- `trial-strength` ended with every input neuron frozen at a constant 0 or 1, and `flip-direction` with every input at 0.
+
+### 4. What `flip-strength` needs
+
+Multiplication only, as in part 3, 8 seeds each.
+
+| Changed | Calculator right |
+|---|---|
+| Starting wiring 0.5 | 0 of 8 |
+| Starting wiring 1 | 3 of 8 |
+| Starting wiring 2 | 8 of 8 |
+| Starting wiring 4 | 7 of 8 |
+| Starting wiring 8 | 3 of 8 |
+| Starting wiring 16 | 0 of 8 |
+| Input slopes multiplied by 0.3 | 7 of 8 |
+| Input slopes multiplied by 3 | 0 of 8 |
+| Input bits drawn at random in training (1 with a chance equal to the neuron value) | 0 of 8 |
+| 48 ordinary neurons beside the calculator | 7 of 8 |
+| 4-bit operands | 7 of 8 |
+| 4-bit operands, no starting wiring | 0 of 8 |
+
+- The starting wiring has a middle range that works. Too weak and the slopes say too little; too strong did not work either.
+- Making the calculator's slopes larger hurt. Smaller did not.
+
+### 5. All four operators
+
+18-64-64-16, the calculator in the second in-between layer, starting wiring 4, `flip-strength`, 4 million steps.
+
+| Setup | Seeds | Calculator right | Multiply answers at 99.9% |
+|---|---|---|---|
+| All four operators from the first step | 8 | 0 | 0 |
+| Multiplication first for 300,000 steps | 16 | 14 | 13 |
+| Multiplication first for 100,000 steps | 8 | 7 | 7 |
+| Multiplication first, no starting wiring | 8 | 0 | 0 |
+
+- From the first step, the calculator gets silenced. At the end its output is 0 on 26% to 68% of the multiply examples, and right on under 1%. See "the dead spot" below.
+- In one seed the calculator is right but the answer layer follows it on only 72% of the multiply examples, also after three times more steps.
+- In the runs that work, add, xor and copy end between 99.96% and 100%.
+
+### 6. The calculator in a middle layer
+
+18-64-64-64-16, starting wiring 4, `flip-strength`, 4 million steps.
+
+| Setup | Seeds | Calculator right | Multiply answers at 99.9% |
+|---|---|---|---|
+| `plain` | 3 | – | 0 (4.4% of answers right) |
+| `oracle`, calculator in the second layer | 3 | 3 | 3 |
+| Second layer, multiplication first for 300,000 steps | 16 | 15, and the last at 99.89% | 14, one more at 99.89%, the last at 85% |
+| Second layer, all four operators from the first step | 8 | 2 | 2 |
+| Second layer, multiplication first, no starting wiring | 8 | 0 | 0 |
+| Second layer, multiplication only, nothing beside the calculator | 8 | 8 | 8 |
+| Third layer, multiplication first | 8 | 0 | 0 |
+| Third layer, multiplication only | 8 | 0 | 0 |
+| Third layer, `helper` | 3 | 3 | 3 |
+
+- The second layer is the user's picture: ordinary neurons beside the calculator, one ordinary layer in front of it and one after it. This is the setup that works best.
+- When the other operators join at step 300,000, the calculator slips and then recovers. At the next measurement, step 400,000, it was right on 75% to 99% of the multiply examples, depending on the seed.
+- The seed whose multiply answers stood at 85% reached 100% with 12 million steps.
+- With two ordinary layers in front of the calculator the rule finds nothing, even for multiplication alone. `helper` works there, so the placement itself is fine. Why the rule fails there is not known.
+
+## What the runs say
+
+### Direction and strength
+
+- **Strength is needed in the size of the step.** Every rule that pushes at full strength once it has picked a direction or a target failed, both at keeping a working calculator and at finding one. That covers `flip-direction`, `best-direction` and also `best-strength`, which uses strength only to choose.
+- **The user's first rule** (an expected result, then a picked combination) is `best-direction`. It failed everywhere, for the reason found in the discussion: a bit has no room for strength.
+- **The exact measurement did worse than the estimate at finding.** `trial-strength` keeps a working calculator but never found one; its input neurons froze at constant values.
+- **Claude's reading of that, not tested:** the estimate is one-sided. The slope on an output bit that is already right is close to zero, so breaking that bit looks free, while fixing a wrong bit counts in full. The estimate therefore keeps flipping bits as long as anything is wrong, and settles only when everything is right. The exact measurement weighs a fixed bit against a broken one, sees no gain in most single flips, and stays where it is.
+
+### Gates
+
+The `self-test` compares the chain rule through the gates with the flip test, over every input and every pair of input bit and output bit.
+
+| | |
+|---|---|
+| Wrong products of the gate circuit | 0 of 65,536 |
+| Flips that change an output bit: the gates agree on the direction | 96.8% |
+| Flips that change an output bit: the gates say nothing happens | 3.2% |
+| Flips that change nothing: the gates invent an effect | 24.7% |
+
+- A single gate agrees with the flip test exactly. The errors come from one input bit reaching an output along several paths, which the chain rule counts once per path.
+- In training, `gates` neither kept nor found a working calculator.
+- This answers the Karnaugh question of 2026-12-03 for hard bits: gates add nothing over flipping, and they are less accurate. Gates fed with values that are not bits were not tested.
+
+### The dead spot at zero
+
+- At 0 × 0 no single flip changes the product, so every flip rule sees no reason to move.
+- With all four operators from the first step, the calculator ended up giving 0 on about half of all examples (part 5).
+- Claude's reading: at the start the calculator's output is noise for add, xor and copy, which are three examples out of four. The cheapest fix for the network is to push the calculator's inputs towards 0, and multiplication gets stuck there with them.
+- This is the open question "each bit is tested alone" in its concrete form.
+- Ordinary multiplication has the same spot: the slope of `x × y` is zero when both are zero.
+
+### What the calculator does for the other operators
+
+Measured in the 16 middle-layer runs of part 6, on add, xor and copy examples.
+
+| The calculator's output is | Share of those examples |
+|---|---|
+| 0 | under 1% |
+| exactly `a * b` | about 1% (at most 3.4% for one operator in one run) |
+| something else | the rest |
+
+- So the network does not switch the calculator off for the other operators, and it does not go on multiplying `a` by `b` either. It feeds the calculator something else there.
+- What that is, and whether the later layers use it or overrule it, was not looked at.
+
+### What has to be given
+
+- **The starting wiring.** Without it, nothing ties the calculator's output to the answer. The network then uses the output as odd features, and the slopes it sends back lead nowhere near `a` and `b`.
+- **Multiplication first.** It is a schedule of the examples, not a helper loss: nothing tells the network what to feed the calculator.
+- Both are less than the helper loss of the dropped `CHAT.md` idea, but they are more than "by itself".
+
+## Not tested
+
+- More than one calculator, or one on every layer.
+- Operations other than multiplication.
+- Flipping two bits together, to leave the dead spot.
+- Gates fed with values that are not bits.
+- Other learning rates, layer widths or activation functions.
+- Why two ordinary layers in front of the calculator fail.
+- What the calculator is fed on add, xor and copy examples.
+- Whether the one-sided estimate is really the reason `flip-strength` beats `trial-strength`.
+
+## The discussion before the runs
+
+Kept because the examples explain the rules. 2026-12-03.
 
 ### What arrives at the calculator
 
@@ -59,18 +291,11 @@ These are observations, not measured numbers. `eval` (section 4 of `TODO.md`) is
 
 On the output layer this is different. There the target comes from outside the network (`calculate_output`), and the slope is `neuron - target`.
 
-### First rule: an expected result and a picked combination
-
-The user's first version.
+### The user's first rule, and its trouble
 
 1. Read the expected result at the calculator's output.
 2. Pick one combination of inputs that gives this result. That combination is the target of the calculator's input neurons.
 3. Slope of each input neuron = `neuron - target`, the same formula as on the output layer.
-4. From there back to the network's input, the backward pass is the ordinary one.
-
-Step 3 is fine. The trouble is step 1.
-
-### The trouble: a bit has no room for strength
 
 Say the calculator computed 5 + 3 = 8. Take four output bits, lowest first, with these slopes from the next layer:
 
@@ -83,20 +308,11 @@ Say the calculator computed 5 + 3 = 8. Take four output bits, lowest first, with
 
 - Read by direction alone, the expected result is 1 + 4 = 5.
 - The slope on bit 2 is −0.01, which means "I hardly care". Without that bit the expected result is 1.
-- So a slope of almost nothing moves the expected result from 1 to 5, and the combination picked for 5 shares nothing with the one for 1.
-- At the start of training it is worse. The next layer's weights are random, so all the slopes are small and random, and the expected result is close to a random number. The user's words: the network "would flip too much at first".
+- So a slope of almost nothing moves the expected result from 1 to 5. The user's words: the network "would flip too much at first".
 
-### Current rule: blame each input bit by flipping it
+### The flip rule
 
-The user's idea, 2026-12-03: work out how much each calculator input bit affects the output, and divide the blame between the input bits. Claude made it concrete as below.
-
-For each calculator input bit:
-
-1. Flip that one bit and run the calculator again.
-2. For each output bit, note the change: +1, −1 or 0.
-3. Multiply each change by the slope of that output bit, and add them up.
-
-The sum is the blame of that input bit: about how much the loss would move if the bit were flipped.
+The user's idea: work out how much each calculator input bit affects the output, and divide the blame between the input bits. This is `flip-strength`.
 
 The same example, flipping bit 0 of the first number (5 becomes 4, the result becomes 7):
 
@@ -108,42 +324,11 @@ The same example, flipping bit 0 of the first number (5 becomes 4, the result be
 | 3 | 1 | 0 | −1 | +0.25 | −0.25 |
 | | | | | Sum | −0.54 |
 
-Flipping this input bit would lower the loss by about 0.54.
+- Flipping this input bit would lower the loss by about 0.54.
+- Weak slopes stay weak: bit 2 added only 0.01 to the sum.
+- How far an input bit reaches depends on the numbers, not on its position. In 4 + 2 = 6, flipping bit 0 of the first number changes one output bit; in 5 + 3 = 8 it changes all four, because the carry chain breaks. So the reach is measured on each example.
 
-- **Weak slopes stay weak:** bit 2, with its −0.01, added only 0.01 to the sum. Nothing is rounded to "should be 1".
-- **One number per input bit:** flipping bit 1 of the first number instead (5 becomes 7, the result becomes 10) changes only output bit 1. Its sum is +0.02, so that flip would make things slightly worse.
-- **Cost:** one extra calculator run per input bit.
-- **Same idea as a numerically estimated slope** (section 7 of `TODO.md`): change one value a little and see how the loss moves. For a bit, the smallest change is a flip.
-
-How far an input bit reaches depends on the numbers, not on its position:
-
-| Before | Flip bit 0 of the first number | Output bits that change |
-|---|---|---|
-| 4 + 2 = 6 | 5 + 2 = 7 | bit 0 only |
-| 5 + 3 = 8 | 4 + 3 = 7 | all four, because the carry chain breaks |
-
-This is why the reach is measured on each example and not read from a fixed table.
-
-### Where the discussion stopped
-
-Claude's last question, not answered yet:
-
-> With one number per calculator input bit that says how the loss moves when that bit changes, do you still need the expected result and the picked combination, or can this number do their job?
-
-## Open questions
-
-Raised in the discussion:
-
-- Does the blame from flipping replace the first rule (the expected result and the picked combination)?
-- Each input bit is tested alone. What does that miss when several bits would have to change together?
-- Does it start to learn at all from random weights? Claude cannot tell in advance, which is what makes this worth trying.
-
-Not discussed yet (Claude's list):
-
-- How the blame of an input bit becomes the slope of the neuron behind it, given that the neuron holds a value such as 0.75 and the calculator sees a bit.
-- What the calculator computes, and how many bits go in and come out.
-- Which layer it sits in, and how many ordinary neurons are beside it.
-- How to measure the result against the plain network.
+Claude's question of 2026-12-03, whether this number replaces the expected result and the picked combination, is answered by the runs: it does, and the rule built on the expected result does not work.
 
 ## Background
 
@@ -169,7 +354,7 @@ Found by web search in the original chat (November 2026), except the last two.
 | [Goodfire, "A Geometric Calculator Inside a Neural Network"](https://www.goodfire.ai/research/a-geometric-calculator) (2026) | Llama 3.1 8B grew its own approximate addition: numbers on circles, added by rotation. |
 | [Percepta, "Can LLMs Be Computers?"](https://app.daily.dev/posts/can-llms-be-computers--wuueagzci) (2026) | A small transformer whose weights are a WebAssembly interpreter. |
 | [Differentiable logic gate networks](https://arxiv.org/abs/2210.08277) (2022) | Each node is a soft mix of logic gates during training and is frozen to one gate afterwards. |
-| [Difference Target Propagation](https://arxiv.org/abs/1412.7525) (Lee, Zhang, Fischer, Bengio, 2015) | Each layer gets a target instead of a slope, passed backward through a learned reverse of the layer. The first rule above is this idea with an exact reverse. Checked by web search, 2026-12-03. |
+| [Difference Target Propagation](https://arxiv.org/abs/1412.7525) (Lee, Zhang, Fischer, Bengio, 2015) | Each layer gets a target instead of a slope, passed backward through a learned reverse of the layer. The user's first rule is this idea with an exact reverse. Checked by web search, 2026-12-03. |
 | Neural Arithmetic Logic Units (2018), Neural Turing Machine (2014), Differentiable Neural Computer (2016) | Arithmetic and memory built into networks. From Claude's memory, not checked. |
 
 Nobody was found putting a calculator on every layer.

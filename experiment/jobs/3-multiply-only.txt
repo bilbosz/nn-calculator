@@ -1,0 +1,64 @@
+plain-1 --rule plain --operators * --layers 64,16 --seed 1 --steps 2000000
+unwired-flip-strength-1 --rule flip-strength --operators * --layers 64,16 --seed 1 --steps 2000000
+wired-flip-strength-1 --rule flip-strength --operators * --layers 64,16 --calculator-to-answer 4 --seed 1 --steps 2000000
+wired-flip-direction-1 --rule flip-direction --operators * --layers 64,16 --calculator-to-answer 4 --seed 1 --steps 2000000
+wired-trial-strength-1 --rule trial-strength --operators * --layers 64,16 --calculator-to-answer 4 --seed 1 --steps 2000000
+wired-trial-direction-1 --rule trial-direction --operators * --layers 64,16 --calculator-to-answer 4 --seed 1 --steps 2000000
+wired-gates-1 --rule gates --operators * --layers 64,16 --calculator-to-answer 4 --seed 1 --steps 2000000
+plain-2 --rule plain --operators * --layers 64,16 --seed 2 --steps 2000000
+unwired-flip-strength-2 --rule flip-strength --operators * --layers 64,16 --seed 2 --steps 2000000
+wired-flip-strength-2 --rule flip-strength --operators * --layers 64,16 --calculator-to-answer 4 --seed 2 --steps 2000000
+wired-flip-direction-2 --rule flip-direction --operators * --layers 64,16 --calculator-to-answer 4 --seed 2 --steps 2000000
+wired-trial-strength-2 --rule trial-strength --operators * --layers 64,16 --calculator-to-answer 4 --seed 2 --steps 2000000
+wired-trial-direction-2 --rule trial-direction --operators * --layers 64,16 --calculator-to-answer 4 --seed 2 --steps 2000000
+wired-gates-2 --rule gates --operators * --layers 64,16 --calculator-to-answer 4 --seed 2 --steps 2000000
+plain-3 --rule plain --operators * --layers 64,16 --seed 3 --steps 2000000
+unwired-flip-strength-3 --rule flip-strength --operators * --layers 64,16 --seed 3 --steps 2000000
+wired-flip-strength-3 --rule flip-strength --operators * --layers 64,16 --calculator-to-answer 4 --seed 3 --steps 2000000
+wired-flip-direction-3 --rule flip-direction --operators * --layers 64,16 --calculator-to-answer 4 --seed 3 --steps 2000000
+wired-trial-strength-3 --rule trial-strength --operators * --layers 64,16 --calculator-to-answer 4 --seed 3 --steps 2000000
+wired-trial-direction-3 --rule trial-direction --operators * --layers 64,16 --calculator-to-answer 4 --seed 3 --steps 2000000
+wired-gates-3 --rule gates --operators * --layers 64,16 --calculator-to-answer 4 --seed 3 --steps 2000000
+plain-4 --rule plain --operators * --layers 64,16 --seed 4 --steps 2000000
+unwired-flip-strength-4 --rule flip-strength --operators * --layers 64,16 --seed 4 --steps 2000000
+wired-flip-strength-4 --rule flip-strength --operators * --layers 64,16 --calculator-to-answer 4 --seed 4 --steps 2000000
+wired-flip-direction-4 --rule flip-direction --operators * --layers 64,16 --calculator-to-answer 4 --seed 4 --steps 2000000
+wired-trial-strength-4 --rule trial-strength --operators * --layers 64,16 --calculator-to-answer 4 --seed 4 --steps 2000000
+wired-trial-direction-4 --rule trial-direction --operators * --layers 64,16 --calculator-to-answer 4 --seed 4 --steps 2000000
+wired-gates-4 --rule gates --operators * --layers 64,16 --calculator-to-answer 4 --seed 4 --steps 2000000
+plain-5 --rule plain --operators * --layers 64,16 --seed 5 --steps 2000000
+unwired-flip-strength-5 --rule flip-strength --operators * --layers 64,16 --seed 5 --steps 2000000
+wired-flip-strength-5 --rule flip-strength --operators * --layers 64,16 --calculator-to-answer 4 --seed 5 --steps 2000000
+wired-flip-direction-5 --rule flip-direction --operators * --layers 64,16 --calculator-to-answer 4 --seed 5 --steps 2000000
+wired-trial-strength-5 --rule trial-strength --operators * --layers 64,16 --calculator-to-answer 4 --seed 5 --steps 2000000
+wired-trial-direction-5 --rule trial-direction --operators * --layers 64,16 --calculator-to-answer 4 --seed 5 --steps 2000000
+wired-gates-5 --rule gates --operators * --layers 64,16 --calculator-to-answer 4 --seed 5 --steps 2000000
+plain-6 --rule plain --operators * --layers 64,16 --seed 6 --steps 2000000
+unwired-flip-strength-6 --rule flip-strength --operators * --layers 64,16 --seed 6 --steps 2000000
+wired-flip-strength-6 --rule flip-strength --operators * --layers 64,16 --calculator-to-answer 4 --seed 6 --steps 2000000
+wired-flip-direction-6 --rule flip-direction --operators * --layers 64,16 --calculator-to-answer 4 --seed 6 --steps 2000000
+wired-trial-strength-6 --rule trial-strength --operators * --layers 64,16 --calculator-to-answer 4 --seed 6 --steps 2000000
+wired-trial-direction-6 --rule trial-direction --operators * --layers 64,16 --calculator-to-answer 4 --seed 6 --steps 2000000
+wired-gates-6 --rule gates --operators * --layers 64,16 --calculator-to-answer 4 --seed 6 --steps 2000000
+plain-7 --rule plain --operators * --layers 64,16 --seed 7 --steps 2000000
+unwired-flip-strength-7 --rule flip-strength --operators * --layers 64,16 --seed 7 --steps 2000000
+wired-flip-strength-7 --rule flip-strength --operators * --layers 64,16 --calculator-to-answer 4 --seed 7 --steps 2000000
+wired-flip-direction-7 --rule flip-direction --operators * --layers 64,16 --calculator-to-answer 4 --seed 7 --steps 2000000
+wired-trial-strength-7 --rule trial-strength --operators * --layers 64,16 --calculator-to-answer 4 --seed 7 --steps 2000000
+wired-trial-direction-7 --rule trial-direction --operators * --layers 64,16 --calculator-to-answer 4 --seed 7 --steps 2000000
+wired-gates-7 --rule gates --operators * --layers 64,16 --calculator-to-answer 4 --seed 7 --steps 2000000
+plain-8 --rule plain --operators * --layers 64,16 --seed 8 --steps 2000000
+unwired-flip-strength-8 --rule flip-strength --operators * --layers 64,16 --seed 8 --steps 2000000
+wired-flip-strength-8 --rule flip-strength --operators * --layers 64,16 --calculator-to-answer 4 --seed 8 --steps 2000000
+wired-flip-direction-8 --rule flip-direction --operators * --layers 64,16 --calculator-to-answer 4 --seed 8 --steps 2000000
+wired-trial-strength-8 --rule trial-strength --operators * --layers 64,16 --calculator-to-answer 4 --seed 8 --steps 2000000
+wired-trial-direction-8 --rule trial-direction --operators * --layers 64,16 --calculator-to-answer 4 --seed 8 --steps 2000000
+wired-gates-8 --rule gates --operators * --layers 64,16 --calculator-to-answer 4 --seed 8 --steps 2000000
+wired-best-strength-1 --rule best-strength --operators * --layers 64,16 --calculator-to-answer 4 --seed 1 --steps 1000000
+wired-best-direction-1 --rule best-direction --operators * --layers 64,16 --calculator-to-answer 4 --seed 1 --steps 1000000
+wired-best-strength-2 --rule best-strength --operators * --layers 64,16 --calculator-to-answer 4 --seed 2 --steps 1000000
+wired-best-direction-2 --rule best-direction --operators * --layers 64,16 --calculator-to-answer 4 --seed 2 --steps 1000000
+wired-best-strength-3 --rule best-strength --operators * --layers 64,16 --calculator-to-answer 4 --seed 3 --steps 1000000
+wired-best-direction-3 --rule best-direction --operators * --layers 64,16 --calculator-to-answer 4 --seed 3 --steps 1000000
+wired-best-strength-4 --rule best-strength --operators * --layers 64,16 --calculator-to-answer 4 --seed 4 --steps 1000000
+wired-best-direction-4 --rule best-direction --operators * --layers 64,16 --calculator-to-answer 4 --seed 4 --steps 1000000

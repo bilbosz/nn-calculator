@@ -27,6 +27,7 @@ Everything here was written at the user's explicit request. The rest of the sour
 | 2026-11-25 | The compiler flags in `CMakeLists.txt` |
 | 2026-11-26 | The DebugAsan build type (the names and the split are the user's) |
 | 2026-11-26 | The `<Space>mr` / `<Space>mb` / `<Space>md` keys in `cmake.lua` |
+| 2026-12-04 | Everything under `experiment/`: the calculator experiment, as a reference the user asked for |
 
 ## The task
 
@@ -48,13 +49,16 @@ Training is on the fly: every step generates random `a`, `b` and `op`, computes 
 1. Main: get familiar with neural networks by building every part by hand (forward pass, loss, backpropagation, weight update).
 2. Secondary: an experiment on top of the plain network. An exact calculator sits in a middle layer, next to ordinary neurons, and the network learns to use it without a gate and without a helper loss. (the user's idea, 2026-12-03)
 
-The experiment is in design since 2026-12-03, when the user opened the discussion. Nothing is built.
+The user opened the discussion on 2026-12-03. On 2026-12-04 the user asked Claude to write the experiment and test the backward rules, "as a reference if I will want to learn it later on". The user has not built their own version.
 
-- **`EXPERIMENT.md`** holds the idea, the rules tried for the backward pass, the open questions and where the discussion stopped. Read it before continuing the discussion, and keep it current as the design moves.
-- **Section 9 of `TODO.md`** lists the design questions. Build items are added once the design is settled.
+- **`experiment/`** is that reference: its own program and build, written and run by Claude. It shares no code with `src/`.
+- **`EXPERIMENT.md`** holds the idea, the results, what was not tested and the earlier discussion. Read it before continuing, and keep it current.
+- **The result in one line:** the calculator is learned and used (multiply from 4% to 99% of answers right) with the flip rule that keeps direction and strength, a starting wiring from the calculator's output to the answer, and multiplication trained first. Every direction-only rule failed.
+- **Section 9 of `TODO.md`** lists what the runs answered and what is open.
+- **Numbers in `EXPERIMENT.md` come from runs.** When adding a claim, measure it first, or mark it as Claude's reading.
 - **The earlier idea is dropped:** a calculator behind a learned gate, with four heads and a helper loss, described in `CHAT.md`. The user called it not interesting and had the file removed (2026-12-03). Do not bring it back.
-- **Experiment lessons follow the same rules as the others:** one idea per message, a tiny example with numbers, one question at the end, and the user works out the design.
-- **The plain network is not shaped for it.** The rule from 2026-12-01 stands until the user decides to build the experiment: design the plain network for the plain network alone, and do not raise the experiment in reviews of that code.
+- **Experiment lessons follow the same rules as the others:** one idea per message, a tiny example with numbers, one question at the end, and the user works out the design. The reference is there to check against and to read, not to copy from.
+- **The plain network is not shaped for it.** The rule from 2026-12-01 stands until the user decides to build the experiment in `src/`: design the plain network for the plain network alone, and do not raise the experiment in reviews of that code.
 
 ## Technical constraints
 
@@ -277,7 +281,8 @@ Under `src/`, each part has its own folder (`commands/`, `network/`, `task/`), a
 | `cmake-variants.json` | Build types offered by `:CMakeSelectBuildType` (Debug, DebugAsan, RelWithDebInfo, Release). |
 | `.clangd` | clangd config: the include cleaner ignores `<cstdio>` and `<cstdlib>` (false positives from C macros). |
 | `TODO.md` | What is still to do. |
-| `EXPERIMENT.md` | The secondary experiment: the idea, the state of the design, the open questions. |
+| `EXPERIMENT.md` | The secondary experiment: the idea, the results of Claude's reference runs, the open questions. |
+| `experiment/` | Claude's reference implementation of the experiment: its own program and build, sharing no code with `src/`. `experiment/README.md` explains how to build and run it. |
 | `src/main.cpp` | Entry point, command dispatch. |
 | `src/task/task.hpp` | Task data: operator, input, true result, bit counts. |
 | `src/task/task.cpp` | Input parsing and printing, random input, true result. |

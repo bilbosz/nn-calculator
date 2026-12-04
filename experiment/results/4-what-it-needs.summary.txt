@@ -1,0 +1,13 @@
+runs named                         runs calc>=99.9   *>=99.9       +       *       ^       =    calc
+four-bit                              8          7         7       -   98.6%       -       -   98.3%
+four-bit-unwired                      8          0         0       -   33.6%       -       -    1.9%
+ordinary-beside                       8          7         7       -   88.2%       -       -   87.6%
+random-input-bits                     8          0         0       -    0.5%       -       -    1.1%
+slope-scale-0.3                       8          7         7       -   87.5%       -       -   87.6%
+slope-scale-3                         8          0         0       -    0.3%       -       -    0.2%
+wiring-0.5                            8          0         0       -    0.2%       -       -    0.1%
+wiring-1                              8          3         3       -   37.9%       -       -   37.7%
+wiring-16                             8          0         0       -    0.3%       -       -    0.4%
+wiring-2                              8          8         8       -  100.0%       -       -  100.0%
+wiring-4                              8          7         7       -   87.5%       -       -   87.5%
+wiring-8                              8          3         3       -   50.1%       -       -   50.1%

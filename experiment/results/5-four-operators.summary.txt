@@ -1,0 +1,5 @@
+runs named                         runs calc>=99.9   *>=99.9       +       *       ^       =    calc
+all-from-start                        8          0         0   97.6%    2.8%   99.8%   99.9%    0.7%
+multiply-first                       16         14        13   99.7%   86.1%  100.0%  100.0%   87.6%
+multiply-first-short                  8          7         7   99.6%   87.9%  100.0%  100.0%   87.6%
+multiply-first-unwired                8          0         0   97.7%    2.9%   99.9%   99.9%    0.2%

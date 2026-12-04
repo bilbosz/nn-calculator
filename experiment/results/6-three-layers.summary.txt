@@ -1,0 +1,10 @@
+runs named                         runs calc>=99.9   *>=99.9       +       *       ^       =    calc
+middle-all-from-start                 8          2         2   99.5%   27.6%   99.6%   99.9%   25.3%
+middle-multiply-first                16         15        14   99.9%   99.0%   99.9%  100.0%  100.0%
+middle-multiply-first-unwired         8          0         0   97.9%    3.8%   98.8%   99.8%    0.1%
+middle-multiply-only                  8          8         8       -  100.0%       -       -  100.0%
+middle-oracle                         3          3         3  100.0%  100.0%  100.0%  100.0%  100.0%
+plain                                 3          0         0   99.3%    4.4%   99.8%  100.0%    0.0%
+third-helper                          3          3         3   93.2%  100.0%  100.0%  100.0%  100.0%
+third-multiply-first                  8          0         0   98.5%    3.9%   99.8%   99.9%    0.4%
+third-multiply-only                   8          0         0       -    0.5%       -       -    0.2%

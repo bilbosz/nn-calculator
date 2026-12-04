@@ -1,0 +1,14 @@
+runs named                         runs calc>=99.9   *>=99.9       +       *       ^       =    calc
+all-from-start                        8          0         0   95.2%    3.2%   99.6%   99.7%    0.3%
+middle-all-from-start                 8          0         0   99.4%    4.2%   99.8%   99.9%    0.3%
+middle-all-from-start-frozen          4          0         0   99.3%    3.9%   99.7%   99.8%    0.2%
+middle-multiply-first                 8          2         2   99.2%   51.9%   99.8%   99.9%   50.0%
+middle-multiply-first-unwired         4          0         0   99.4%    4.7%   99.8%   99.9%    0.0%
+multiply-first                        8          0         0   93.6%    3.6%   99.7%   99.9%    0.7%
+multiply-only                         8          0         0       -    2.1%       -       -    0.3%
+multiply-only-unwired                 8          0         0       -    1.7%       -       -    0.0%
+no-slope-middle-all-from-start        8          2         2   99.4%   27.6%   99.8%   99.9%   25.3%
+no-slope-middle-multiply-first        8          3         3   99.7%   75.7%   99.9%  100.0%   74.8%
+no-slope-multiply-first               8          7         7   97.6%   88.1%   99.2%  100.0%   87.6%
+no-slope-multiply-only                8          8         8       -  100.0%       -       -  100.0%
+third-multiply-first                  8          0         0   99.5%    4.5%   99.8%   99.9%    0.4%

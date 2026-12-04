@@ -104,6 +104,7 @@ Described in `EXPERIMENT.md`. Claude wrote and ran a reference implementation on
 - [x] Which layer: the second of three in-between layers works; the third does not
 - [x] How to measure: whole answers right per operator, and how often the calculator's output is exactly `a * b`
 - [x] What it needs besides the rule: a starting wiring from the calculator's output to the answer, and multiplication trained first
+- [x] Showing the calculator's inputs to the next layer beside its output (the user's question, 2026-12-04): does not help, and hurts when those inputs also take the ordinary slope
 
 ### 9.2 Open
 

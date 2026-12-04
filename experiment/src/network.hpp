@@ -23,6 +23,8 @@ struct DenseLayer {
 struct CalculatorPlacement {
   std::size_t layer = 0;
   Calculator calculator;
+  bool inputs_visible = false;
+  bool visible_inputs_learn = true;
 };
 
 struct Network {
@@ -40,6 +42,10 @@ struct Network {
   std::size_t ordinary_count_beside_calculator() const {
     return layers[calculator->layer].receiver_count -
            calculator->calculator.input_bits();
+  }
+  std::size_t product_position_for_next_layer() const {
+    return calculator->inputs_visible ? layers[calculator->layer].receiver_count
+                                      : ordinary_count_beside_calculator();
   }
 };
 

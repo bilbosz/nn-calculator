@@ -1,0 +1,96 @@
+multiply-only-1 --rule flip-strength --operators * --layers 64,16 --calculator-to-answer 4 --inputs-visible 1 --seed 1 --steps 2000000
+multiply-only-2 --rule flip-strength --operators * --layers 64,16 --calculator-to-answer 4 --inputs-visible 1 --seed 2 --steps 2000000
+multiply-only-3 --rule flip-strength --operators * --layers 64,16 --calculator-to-answer 4 --inputs-visible 1 --seed 3 --steps 2000000
+multiply-only-4 --rule flip-strength --operators * --layers 64,16 --calculator-to-answer 4 --inputs-visible 1 --seed 4 --steps 2000000
+multiply-only-5 --rule flip-strength --operators * --layers 64,16 --calculator-to-answer 4 --inputs-visible 1 --seed 5 --steps 2000000
+multiply-only-6 --rule flip-strength --operators * --layers 64,16 --calculator-to-answer 4 --inputs-visible 1 --seed 6 --steps 2000000
+multiply-only-7 --rule flip-strength --operators * --layers 64,16 --calculator-to-answer 4 --inputs-visible 1 --seed 7 --steps 2000000
+multiply-only-8 --rule flip-strength --operators * --layers 64,16 --calculator-to-answer 4 --inputs-visible 1 --seed 8 --steps 2000000
+multiply-only-unwired-1 --rule flip-strength --operators * --layers 64,16 --inputs-visible 1 --seed 1 --steps 2000000
+multiply-only-unwired-2 --rule flip-strength --operators * --layers 64,16 --inputs-visible 1 --seed 2 --steps 2000000
+multiply-only-unwired-3 --rule flip-strength --operators * --layers 64,16 --inputs-visible 1 --seed 3 --steps 2000000
+multiply-only-unwired-4 --rule flip-strength --operators * --layers 64,16 --inputs-visible 1 --seed 4 --steps 2000000
+multiply-only-unwired-5 --rule flip-strength --operators * --layers 64,16 --inputs-visible 1 --seed 5 --steps 2000000
+multiply-only-unwired-6 --rule flip-strength --operators * --layers 64,16 --inputs-visible 1 --seed 6 --steps 2000000
+multiply-only-unwired-7 --rule flip-strength --operators * --layers 64,16 --inputs-visible 1 --seed 7 --steps 2000000
+multiply-only-unwired-8 --rule flip-strength --operators * --layers 64,16 --inputs-visible 1 --seed 8 --steps 2000000
+multiply-first-1 --rule flip-strength --layers 64,64 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --seed 1 --steps 4000000
+multiply-first-2 --rule flip-strength --layers 64,64 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --seed 2 --steps 4000000
+multiply-first-3 --rule flip-strength --layers 64,64 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --seed 3 --steps 4000000
+multiply-first-4 --rule flip-strength --layers 64,64 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --seed 4 --steps 4000000
+multiply-first-5 --rule flip-strength --layers 64,64 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --seed 5 --steps 4000000
+multiply-first-6 --rule flip-strength --layers 64,64 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --seed 6 --steps 4000000
+multiply-first-7 --rule flip-strength --layers 64,64 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --seed 7 --steps 4000000
+multiply-first-8 --rule flip-strength --layers 64,64 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --seed 8 --steps 4000000
+all-from-start-1 --rule flip-strength --layers 64,64 --calculator-to-answer 4 --inputs-visible 1 --seed 1 --steps 4000000
+all-from-start-2 --rule flip-strength --layers 64,64 --calculator-to-answer 4 --inputs-visible 1 --seed 2 --steps 4000000
+all-from-start-3 --rule flip-strength --layers 64,64 --calculator-to-answer 4 --inputs-visible 1 --seed 3 --steps 4000000
+all-from-start-4 --rule flip-strength --layers 64,64 --calculator-to-answer 4 --inputs-visible 1 --seed 4 --steps 4000000
+all-from-start-5 --rule flip-strength --layers 64,64 --calculator-to-answer 4 --inputs-visible 1 --seed 5 --steps 4000000
+all-from-start-6 --rule flip-strength --layers 64,64 --calculator-to-answer 4 --inputs-visible 1 --seed 6 --steps 4000000
+all-from-start-7 --rule flip-strength --layers 64,64 --calculator-to-answer 4 --inputs-visible 1 --seed 7 --steps 4000000
+all-from-start-8 --rule flip-strength --layers 64,64 --calculator-to-answer 4 --inputs-visible 1 --seed 8 --steps 4000000
+middle-multiply-first-1 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --seed 1 --steps 4000000
+middle-multiply-first-2 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --seed 2 --steps 4000000
+middle-multiply-first-3 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --seed 3 --steps 4000000
+middle-multiply-first-4 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --seed 4 --steps 4000000
+middle-multiply-first-5 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --seed 5 --steps 4000000
+middle-multiply-first-6 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --seed 6 --steps 4000000
+middle-multiply-first-7 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --seed 7 --steps 4000000
+middle-multiply-first-8 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --seed 8 --steps 4000000
+middle-all-from-start-1 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --inputs-visible 1 --seed 1 --steps 4000000
+middle-all-from-start-2 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --inputs-visible 1 --seed 2 --steps 4000000
+middle-all-from-start-3 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --inputs-visible 1 --seed 3 --steps 4000000
+middle-all-from-start-4 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --inputs-visible 1 --seed 4 --steps 4000000
+middle-all-from-start-5 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --inputs-visible 1 --seed 5 --steps 4000000
+middle-all-from-start-6 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --inputs-visible 1 --seed 6 --steps 4000000
+middle-all-from-start-7 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --inputs-visible 1 --seed 7 --steps 4000000
+middle-all-from-start-8 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --inputs-visible 1 --seed 8 --steps 4000000
+middle-all-from-start-frozen-1 --rule frozen --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --inputs-visible 1 --seed 1 --steps 4000000
+middle-all-from-start-frozen-2 --rule frozen --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --inputs-visible 1 --seed 2 --steps 4000000
+middle-all-from-start-frozen-3 --rule frozen --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --inputs-visible 1 --seed 3 --steps 4000000
+middle-all-from-start-frozen-4 --rule frozen --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --inputs-visible 1 --seed 4 --steps 4000000
+third-multiply-first-1 --rule flip-strength --layers 64,64,64 --calculator-layer 3 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --seed 1 --steps 4000000
+third-multiply-first-2 --rule flip-strength --layers 64,64,64 --calculator-layer 3 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --seed 2 --steps 4000000
+third-multiply-first-3 --rule flip-strength --layers 64,64,64 --calculator-layer 3 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --seed 3 --steps 4000000
+third-multiply-first-4 --rule flip-strength --layers 64,64,64 --calculator-layer 3 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --seed 4 --steps 4000000
+third-multiply-first-5 --rule flip-strength --layers 64,64,64 --calculator-layer 3 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --seed 5 --steps 4000000
+third-multiply-first-6 --rule flip-strength --layers 64,64,64 --calculator-layer 3 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --seed 6 --steps 4000000
+third-multiply-first-7 --rule flip-strength --layers 64,64,64 --calculator-layer 3 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --seed 7 --steps 4000000
+third-multiply-first-8 --rule flip-strength --layers 64,64,64 --calculator-layer 3 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --seed 8 --steps 4000000
+middle-multiply-first-unwired-1 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --first-operators * --first-steps 300000 --inputs-visible 1 --seed 1 --steps 4000000
+middle-multiply-first-unwired-2 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --first-operators * --first-steps 300000 --inputs-visible 1 --seed 2 --steps 4000000
+middle-multiply-first-unwired-3 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --first-operators * --first-steps 300000 --inputs-visible 1 --seed 3 --steps 4000000
+middle-multiply-first-unwired-4 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --first-operators * --first-steps 300000 --inputs-visible 1 --seed 4 --steps 4000000
+no-slope-multiply-only-1 --rule flip-strength --operators * --layers 64,16 --calculator-to-answer 4 --inputs-visible 1 --visible-inputs-learn 0 --seed 1 --steps 2000000
+no-slope-multiply-only-2 --rule flip-strength --operators * --layers 64,16 --calculator-to-answer 4 --inputs-visible 1 --visible-inputs-learn 0 --seed 2 --steps 2000000
+no-slope-multiply-only-3 --rule flip-strength --operators * --layers 64,16 --calculator-to-answer 4 --inputs-visible 1 --visible-inputs-learn 0 --seed 3 --steps 2000000
+no-slope-multiply-only-4 --rule flip-strength --operators * --layers 64,16 --calculator-to-answer 4 --inputs-visible 1 --visible-inputs-learn 0 --seed 4 --steps 2000000
+no-slope-multiply-only-5 --rule flip-strength --operators * --layers 64,16 --calculator-to-answer 4 --inputs-visible 1 --visible-inputs-learn 0 --seed 5 --steps 2000000
+no-slope-multiply-only-6 --rule flip-strength --operators * --layers 64,16 --calculator-to-answer 4 --inputs-visible 1 --visible-inputs-learn 0 --seed 6 --steps 2000000
+no-slope-multiply-only-7 --rule flip-strength --operators * --layers 64,16 --calculator-to-answer 4 --inputs-visible 1 --visible-inputs-learn 0 --seed 7 --steps 2000000
+no-slope-multiply-only-8 --rule flip-strength --operators * --layers 64,16 --calculator-to-answer 4 --inputs-visible 1 --visible-inputs-learn 0 --seed 8 --steps 2000000
+no-slope-multiply-first-1 --rule flip-strength --layers 64,64 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --visible-inputs-learn 0 --seed 1 --steps 4000000
+no-slope-multiply-first-2 --rule flip-strength --layers 64,64 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --visible-inputs-learn 0 --seed 2 --steps 4000000
+no-slope-multiply-first-3 --rule flip-strength --layers 64,64 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --visible-inputs-learn 0 --seed 3 --steps 4000000
+no-slope-multiply-first-4 --rule flip-strength --layers 64,64 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --visible-inputs-learn 0 --seed 4 --steps 4000000
+no-slope-multiply-first-5 --rule flip-strength --layers 64,64 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --visible-inputs-learn 0 --seed 5 --steps 4000000
+no-slope-multiply-first-6 --rule flip-strength --layers 64,64 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --visible-inputs-learn 0 --seed 6 --steps 4000000
+no-slope-multiply-first-7 --rule flip-strength --layers 64,64 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --visible-inputs-learn 0 --seed 7 --steps 4000000
+no-slope-multiply-first-8 --rule flip-strength --layers 64,64 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --visible-inputs-learn 0 --seed 8 --steps 4000000
+no-slope-middle-multiply-first-1 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --visible-inputs-learn 0 --seed 1 --steps 4000000
+no-slope-middle-multiply-first-2 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --visible-inputs-learn 0 --seed 2 --steps 4000000
+no-slope-middle-multiply-first-3 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --visible-inputs-learn 0 --seed 3 --steps 4000000
+no-slope-middle-multiply-first-4 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --visible-inputs-learn 0 --seed 4 --steps 4000000
+no-slope-middle-multiply-first-5 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --visible-inputs-learn 0 --seed 5 --steps 4000000
+no-slope-middle-multiply-first-6 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --visible-inputs-learn 0 --seed 6 --steps 4000000
+no-slope-middle-multiply-first-7 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --visible-inputs-learn 0 --seed 7 --steps 4000000
+no-slope-middle-multiply-first-8 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --first-operators * --first-steps 300000 --inputs-visible 1 --visible-inputs-learn 0 --seed 8 --steps 4000000
+no-slope-middle-all-from-start-1 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --inputs-visible 1 --visible-inputs-learn 0 --seed 1 --steps 4000000
+no-slope-middle-all-from-start-2 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --inputs-visible 1 --visible-inputs-learn 0 --seed 2 --steps 4000000
+no-slope-middle-all-from-start-3 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --inputs-visible 1 --visible-inputs-learn 0 --seed 3 --steps 4000000
+no-slope-middle-all-from-start-4 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --inputs-visible 1 --visible-inputs-learn 0 --seed 4 --steps 4000000
+no-slope-middle-all-from-start-5 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --inputs-visible 1 --visible-inputs-learn 0 --seed 5 --steps 4000000
+no-slope-middle-all-from-start-6 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --inputs-visible 1 --visible-inputs-learn 0 --seed 6 --steps 4000000
+no-slope-middle-all-from-start-7 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --inputs-visible 1 --visible-inputs-learn 0 --seed 7 --steps 4000000
+no-slope-middle-all-from-start-8 --rule flip-strength --layers 64,64,64 --calculator-layer 2 --calculator-to-answer 4 --inputs-visible 1 --visible-inputs-learn 0 --seed 8 --steps 4000000

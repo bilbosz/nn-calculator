@@ -52,7 +52,7 @@ experiment/show.sh tmp/results/5 'calculator,operands' history
 - `sweep.sh` runs every line of a job file, one process per core, and writes one `.tsv` per run.
 - `summarize.sh` groups the runs by name without the seed and prints one line per group.
 - `show.sh` prints chosen columns of every run, the last measurement or the whole history.
-- `jobs/` holds the seven job files behind the numbers in `EXPERIMENT.md`. Each line is a run name followed by the options.
+- `jobs/` holds the eight job files behind the numbers in `EXPERIMENT.md`. Each line is a run name followed by the options.
 - `results/` holds the summary of each job file and the last measurement of every run.
 
 ## Files

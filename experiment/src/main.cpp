@@ -82,7 +82,9 @@ static int train(const Options &options) {
 
   auto placement = std::optional<CalculatorPlacement>{};
   if (options.rule != Rule::PLAIN) {
-    placement = CalculatorPlacement{options.calculator_layer - 1, calculator};
+    placement = CalculatorPlacement{options.calculator_layer - 1, calculator,
+                                    options.inputs_visible,
+                                    options.visible_inputs_learn};
   }
 
   auto network = Network::create(neuron_counts, placement, options.seed);

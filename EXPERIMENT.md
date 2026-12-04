@@ -216,6 +216,29 @@ Multiplication only, as in part 3, 8 seeds each.
 - The seed whose multiply answers stood at 85% reached 100% with 12 million steps.
 - With two ordinary layers in front of the calculator the rule finds nothing, even for multiplication alone. `helper` works there, so the placement itself is fine. Why the rule fails there is not known.
 
+### 7. Showing the calculator's inputs to the next layer too
+
+The user's question of 2026-12-04: would it help to put the calculator's input next to its output? With the option `--inputs-visible 1` the next layer sees the 16 input neurons beside the 16 output bits. Two versions were run:
+
+- **With the ordinary slope:** the input neurons take the slope the next layer sends back, added to the slope from the flip rule.
+- **Without it** (`--visible-inputs-learn 0`): the next layer sees the input neurons, but only the flip rule teaches them.
+
+`flip-strength`, starting wiring 4. "Right" is as before, 99.9% or more.
+
+| Setup | Inputs hidden (parts 3, 5, 6) | Shown, with the ordinary slope | Shown, without it |
+|---|---|---|---|
+| Multiplication only | 7 of 8 | 0 of 8 | 8 of 8 |
+| Last in-between layer, multiplication first | 14 of 16 | 0 of 8 | 7 of 8 |
+| Middle layer, multiplication first | 15 of 16 | 2 of 8 | 3 of 8 |
+| Middle layer, all four operators from the first step | 2 of 8 | 0 of 8 | 2 of 8 |
+| Middle layer, multiplication first, no starting wiring | 0 of 8 | 0 of 4 | – |
+| Third layer, multiplication first | 0 of 8 | 0 of 8 | – |
+
+- It does not help, and with the ordinary slope it hurts badly.
+- In the middle layer the line at 99.9% is strict. Counting the runs where the calculator is right on 97% or more: 16 of 16 hidden, 4 of 8 shown with the slope, 6 of 8 shown without it. The others are under 1%.
+- Claude's reading: the two slopes pull the input neurons in different directions. The flip rule wants them to be the bits of `a` and `b`; the ordinary slope wants them to be whatever feature lowers the loss right now. This fits part 4, where making the calculator's slopes three times larger also failed.
+- Showing the inputs did not rescue any setup that failed before.
+
 ## What the runs say
 
 ### Direction and strength

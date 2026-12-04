@@ -149,6 +149,16 @@ static bool assign_option(Options &options, std::string_view name,
     options.sample_inputs = flag && *flag != 0;
     return flag.has_value();
   }
+  if (name == "--visible-inputs-learn") {
+    const auto flag = parse_number<int>(value);
+    options.visible_inputs_learn = flag && *flag != 0;
+    return flag.has_value();
+  }
+  if (name == "--inputs-visible") {
+    const auto flag = parse_number<int>(value);
+    options.inputs_visible = flag && *flag != 0;
+    return flag.has_value();
+  }
   if (name == "--helper-steps") {
     return assign(options.helper_steps, parse_number<std::uint64_t>(value));
   }
@@ -228,9 +238,12 @@ std::string Options::usage() {
       "  --helper-steps N        first N steps use the helper rule (0)\n"
       "  --first-operators CHARS operators of the first --first-steps steps\n"
       "  --first-steps N         length of that first phase (0)\n"
-      "  --sample-inputs 0|1     in training, a calculator input bit is 1 "
-      "with\n"
-      "                          a chance equal to its neuron value (0)\n"
+      "  --sample-inputs 0|1     in training, a calculator input bit is 1\n"
+      "                          with a chance equal to its neuron value (0)\n"
+      "  --inputs-visible 0|1    the next layer also sees the calculator's\n"
+      "                          input neurons, beside its output bits (0)\n"
+      "  --visible-inputs-learn 0|1  the visible input neurons also take\n"
+      "                          the ordinary slope from the next layer (1)\n"
       "  --learning-rate X       (0.1)\n"
       "  --calculator-scale X    multiplies the calculator input slopes (1)\n"
       "  --calculator-to-answer W  starting weight that carries calculator\n"
@@ -261,11 +274,13 @@ std::string Options::summary() const {
   return std::format(
       "rule={} layers={} calculator-layer={} operand-bits={} operators={} "
       "steps={} helper-steps={} first-operators={} first-steps={} "
-      "sample-inputs={} learning-rate={} calculator-scale={} "
-      "calculator-to-answer={} seed={}",
+      "sample-inputs={} inputs-visible={} visible-inputs-learn={} "
+      "learning-rate={} "
+      "calculator-scale={} calculator-to-answer={} seed={}",
       to_string(rule), layers, calculator_layer, operand_bits, operator_chars,
       steps, helper_steps, first_operator_chars, first_steps,
-      sample_inputs ? 1 : 0, learning_rate, calculator_scale,
+      sample_inputs ? 1 : 0, inputs_visible ? 1 : 0,
+      visible_inputs_learn ? 1 : 0, learning_rate, calculator_scale,
       calculator_to_answer, seed);
 }
 

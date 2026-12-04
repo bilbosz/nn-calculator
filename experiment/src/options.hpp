@@ -26,6 +26,8 @@ struct Options {
   std::vector<Operator> first_operators;
   std::uint64_t first_steps = 0;
   bool sample_inputs = false;
+  bool inputs_visible = false;
+  bool visible_inputs_learn = true;
   Scalar learning_rate = 0.1f;
   Scalar calculator_scale = 1.0f;
   Scalar calculator_to_answer = 0.0f;

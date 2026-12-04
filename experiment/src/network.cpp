@@ -34,6 +34,10 @@ Network Network::create(std::span<const std::size_t> neuron_counts,
   for (auto index = 0uz; index + 1 < neuron_counts.size(); ++index) {
     auto layer = DenseLayer{};
     layer.sender_count = neuron_counts[index];
+    if (calculator && calculator->inputs_visible &&
+        index == calculator->layer + 1) {
+      layer.sender_count += calculator->calculator.output_bits();
+    }
     layer.receiver_count = neuron_counts[index + 1];
     layer.weights.resize(layer.sender_count * layer.receiver_count);
     layer.biases.assign(layer.receiver_count, 0.0f);
@@ -46,7 +50,7 @@ Network Network::create(std::span<const std::size_t> neuron_counts,
 }
 
 void Network::wire_calculator_to_answer(Scalar weight) {
-  auto first_carrier = ordinary_count_beside_calculator();
+  auto first_carrier = product_position_for_next_layer();
   for (auto index = calculator->layer + 1; index < layers.size(); ++index) {
     auto &layer = layers[index];
     for (auto bit = 0uz; bit < calculator->calculator.output_bits(); ++bit) {
@@ -65,7 +69,8 @@ Pass::Pass(const Network &network) {
     slopes.emplace_back(layer.receiver_count);
   }
   if (network.calculator) {
-    const auto count = network.layers[network.calculator->layer].receiver_count;
+    const auto count =
+        network.layers[network.calculator->layer + 1].sender_count;
     seen_by_next_layer.resize(count);
     slopes_from_next_layer.resize(count);
     trial_seen_by_next_layer.resize(count);
@@ -108,9 +113,10 @@ static void run_calculator(const Network &network, const Example &example,
   }
   pass.product = calculator.run(pass.operand_bits);
 
+  const auto product_position = network.product_position_for_next_layer();
   std::ranges::copy(neurons, pass.seen_by_next_layer.begin());
   for (auto index = 0uz; index < calculator.output_bits(); ++index) {
-    pass.seen_by_next_layer[ordinary_count + index] =
+    pass.seen_by_next_layer[product_position + index] =
         bit_as_scalar(pass.product, index);
   }
 }
@@ -147,9 +153,9 @@ static Scalar loss_of(std::span<const Scalar> answer_neurons, Bits target) {
 static Scalar loss_with_product(const Network &network, Bits product,
                                 Bits target, Pass &pass) {
   const auto &calculator = network.calculator->calculator;
-  const auto ordinary_count = network.ordinary_count_beside_calculator();
+  const auto product_position = network.product_position_for_next_layer();
   for (auto index = 0uz; index < calculator.output_bits(); ++index) {
-    pass.trial_seen_by_next_layer[ordinary_count + index] =
+    pass.trial_seen_by_next_layer[product_position + index] =
         bit_as_scalar(product, index);
   }
   for (auto index = network.calculator->layer + 1;
@@ -221,12 +227,17 @@ static void pass_slopes_through_calculator(const Network &network,
           .operand_neurons = neurons.subspan(ordinary_count),
           .operand_bits = pass.operand_bits,
           .true_operand_bits = calculator.pack(example.a, example.b),
-          .product_slopes = seen_slopes.subspan(ordinary_count),
+          .product_slopes =
+              seen_slopes.subspan(network.product_position_for_next_layer()),
           .measured_loss_changes = pass.measured_loss_changes,
       },
       operand_slopes);
-  for (auto &slope : operand_slopes) {
-    slope *= settings.calculator_scale;
+  for (auto index = 0uz; index < operand_slopes.size(); ++index) {
+    operand_slopes[index] *= settings.calculator_scale;
+    if (network.calculator->inputs_visible &&
+        network.calculator->visible_inputs_learn) {
+      operand_slopes[index] += seen_slopes[ordinary_count + index];
+    }
   }
 }
 

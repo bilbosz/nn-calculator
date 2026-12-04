@@ -60,7 +60,7 @@ The experiment is in design since 2026-12-03, when the user opened the discussio
 
 - **Language and libraries:** C++23, CMake, standard library only. No ML or linear algebra libraries: writing them is the point.
 - **No exceptions, no RTTI:** the project uses neither exceptions nor inheritance, and is built with `-fno-exceptions -fno-rtti` (the user's choice). So no `throw`, `try`, `catch`, `dynamic_cast` or `typeid` in project code, and do not suggest them. Calling `.value()` on an empty `std::expected` or `std::optional` aborts instead of throwing.
-- **Includes:** `src/` is the include root (`target_include_directories`). Every project include is written relative to it (`"network.hpp"`, `"commands/exit_code.hpp"`), never relative to the including file and never with `..`. (the user's choice, 2026-11-23)
+- **Includes:** `src/` is the include root (`target_include_directories`). Every project include is written relative to it (`"network/network.hpp"`, `"commands/exit_code.hpp"`), never relative to the including file and never with `..`. (the user's choice, 2026-11-23)
 - **Toolchain on this machine:** CMake 4.5, GCC 16, Clang 23. Ninja is not installed, so the default Makefile generator is used.
 
 ### No comments
@@ -155,7 +155,7 @@ Layer sizes are known at compile time (`std::array`, `constexpr` counts), and po
 
 ### Network arrays
 
-All of this is in `network_layout.hpp`.
+All of this is in `network/network_layout.hpp`.
 
 - **Ownership:** `Network` owns two flat arrays, biases and weights. The neuron values of all layers live in one local array inside `infer`. (the user's choice, 2026-11-26)
 - **`Layout<N>`:** neurons, biases and weights each have a layout constant (`NEURONS_LAYOUT`, `BIASES_LAYOUT`, `WEIGHTS_LAYOUT`), made by `make_layout` from an array of block sizes. It holds the sizes, the total count and the start and end position of each block. It checks itself at compile time: `std::abort` in a `constexpr` function stops the compiler. (the user's design, 2026-11-27)
@@ -167,7 +167,7 @@ All of this is in `network_layout.hpp`.
 
 ### Forward and backward pass
 
-- Both are free functions in `network.cpp` that take the arrays as `const Layers<...> &`. The forward pass asks for read-only biases and weights, the backward pass for writable ones. (2026-11-29)
+- Both are free functions in `network/network.cpp` that take the arrays as `const Layers<...> &`. The forward pass asks for read-only biases and weights, the backward pass for writable ones. (2026-11-29)
 - An array of writable spans does not convert to an array of read-only spans, so `train` makes a second, read-only set with `std::as_const(_biases).create_layers()`.
 - `Network::train` takes the stop flag from its caller as `const std::atomic_bool &`. The flag is not a member, because an atomic member made `Network` impossible to move and a signal handler could not reach it there. (2026-11-29)
 - The loss is half the sum of squared differences between the output neurons and their targets, so the slope of an output neuron is `neuron - target`. `get_loss` computes the loss from those output slopes, so it has to run before they are changed. (the user's, 2026-12-01)
@@ -190,7 +190,7 @@ All of this is in `network_layout.hpp`.
 
 - `Network` is created only through static functions (`create`, `load`); its constructor is private.
 - `load` and `save` each return `std::expected` with their own error type. Each error type is a `std::variant` listing only the failures that function can produce, with one struct per kind of failure, each holding its own context values. The user chose this over a code plus generic fields. (2026-11-18)
-- The error structs are plain aggregates with public fields, in `network_error.hpp`. Each has a `to_string` overload, defined in `network.cpp`, and one template `to_string` handles any of the variants through `std::visit`.
+- The error structs are plain aggregates with public fields, in `network/network_error.hpp`. Each has a `to_string` overload, defined in `network/network.cpp`, and one template `to_string` handles any of the variants through `std::visit`.
 - The command that hit the error prints the message to `stderr` and returns a named exit code, which `main` passes on.
 - Exit codes are `nn::ExitCode`, in `commands/exit_code.hpp`. (renumbered by the user, 2026-11-22)
 
@@ -269,6 +269,8 @@ Written by the user, 2026-11-30.
 
 ## Layout
 
+Under `src/`, each part has its own folder (`commands/`, `network/`, `task/`), and only `main.cpp` sits in `src/` itself. The network and task files were moved into their folders by the user on 2026-12-04.
+
 | Path | Content |
 |---|---|
 | `CMakeLists.txt` | The build. |
@@ -277,13 +279,13 @@ Written by the user, 2026-11-30.
 | `TODO.md` | What is still to do. |
 | `EXPERIMENT.md` | The secondary experiment: the idea, the state of the design, the open questions. |
 | `src/main.cpp` | Entry point, command dispatch. |
-| `src/task.hpp` | Task data: operator, input, true result, bit counts. |
-| `src/task.cpp` | Input parsing and printing, random input, true result. |
-| `src/task_error.hpp` | Input parsing errors. |
-| `src/network_layout.hpp` | Scalar alias, layer sizes (`NEURON_LAYER_SIZES`), `Layout` and `make_layout`, `Layered`, `LayerSpan`, `Layers`, `AnyLayered`, and the `Neurons` / `Biases` / `Weights` / `Slopes` types. |
-| `src/network.hpp` | `Network` class. |
-| `src/network.cpp` | `create`, `save`, `load`, `infer`, `train`, the forward pass, the loss, the backward pass with the weight and bias update. |
-| `src/network_error.hpp` | Error structs and the `SaveError` / `LoadError` variants. |
+| `src/task/task.hpp` | Task data: operator, input, true result, bit counts. |
+| `src/task/task.cpp` | Input parsing and printing, random input, true result. |
+| `src/task/task_error.hpp` | Input parsing errors. |
+| `src/network/network_layout.hpp` | Scalar alias, layer sizes (`NEURON_LAYER_SIZES`), `Layout` and `make_layout`, `Layered`, `LayerSpan`, `Layers`, `AnyLayered`, and the `Neurons` / `Biases` / `Weights` / `Slopes` types. |
+| `src/network/network.hpp` | `Network` class. |
+| `src/network/network.cpp` | `create`, `save`, `load`, `infer`, `train`, the forward pass, the loss, the backward pass with the weight and bias update. |
+| `src/network/network_error.hpp` | Error structs and the `SaveError` / `LoadError` variants. |
 | `src/commands/arguments.hpp` | `Arguments`: the command-line arguments after the command name. |
 | `src/commands/exit_code.hpp` | `ExitCode`. |
 | `src/commands/command.hpp` | `Command` concept, `CommandList` (dispatch, command infos), `AnyCommand`. |

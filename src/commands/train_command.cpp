@@ -1,6 +1,6 @@
 #include "commands/train_command.hpp"
 #include "commands/exit_code.hpp"
-#include "network.hpp"
+#include "network/network.hpp"
 
 #include <atomic>
 #include <csignal>

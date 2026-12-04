@@ -1,7 +1,7 @@
-#include "network.hpp"
-#include "network_error.hpp"
-#include "network_layout.hpp"
-#include "task.hpp"
+#include "network/network.hpp"
+#include "network/network_error.hpp"
+#include "network/network_layout.hpp"
+#include "task/task.hpp"
 
 #include <algorithm>
 #include <array>

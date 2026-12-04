@@ -1,8 +1,8 @@
 #pragma once
 
-#include "network_error.hpp"
-#include "network_layout.hpp"
-#include "task.hpp"
+#include "network/network_error.hpp"
+#include "network/network_layout.hpp"
+#include "task/task.hpp"
 
 #include <atomic>
 #include <cstdint>

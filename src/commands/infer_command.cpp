@@ -1,7 +1,7 @@
 #include "commands/infer_command.hpp"
 #include "commands/exit_code.hpp"
-#include "network.hpp"
-#include "task.hpp"
+#include "network/network.hpp"
+#include "task/task.hpp"
 
 #include <cstdio>
 #include <iostream>

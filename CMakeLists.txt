@@ -15,8 +15,8 @@ add_executable(nn-calculator
   src/commands/infer_command.cpp
   src/commands/train_command.cpp
   src/main.cpp
-  src/network.cpp
-  src/task.cpp
+  src/network/network.cpp
+  src/task/task.cpp
 )
 target_include_directories(nn-calculator PRIVATE src)
 

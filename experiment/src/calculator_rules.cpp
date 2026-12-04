@@ -25,9 +25,12 @@ static Scalar direction_of(Scalar slope) {
 }
 
 CalculatorRules::CalculatorRules(Calculator calculator)
-    : _calculator(calculator), _circuit(calculator.operand_bits),
-      _low_half_cost(std::size_t{1} << calculator.operand_bits),
-      _high_half_cost(std::size_t{1} << calculator.operand_bits) {
+    : _calculator(calculator) {
+  if (calculator.kind == CalculatorKind::MULTIPLIER) {
+    _circuit.emplace(calculator.operand_bits);
+    _low_half_cost.resize(std::size_t{1} << calculator.operand_bits);
+    _high_half_cost.resize(std::size_t{1} << calculator.operand_bits);
+  }
 }
 
 Scalar CalculatorRules::shown_output(const CalculatorStep &step, Bits inputs,
@@ -173,8 +176,8 @@ void CalculatorRules::slopes_of_inputs(Rule rule, const CalculatorStep &step,
     break;
 
   case Rule::GATES:
-    _circuit.run(step.inputs);
-    _circuit.slopes_of_inputs(step.output_slopes, input_slopes);
+    _circuit->run(step.inputs);
+    _circuit->slopes_of_inputs(step.output_slopes, input_slopes);
     break;
   }
 }

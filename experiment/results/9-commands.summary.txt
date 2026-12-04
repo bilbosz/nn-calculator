@@ -1,21 +1,21 @@
 runs named                         runs calc>=99.9   *>=99.9       +       *       ^       =    calc   +calc   ^calc   =calc
 all-from-start-off-bits               8          0         0   97.3%    3.5%   96.1%   99.2%    0.1%    0.3%    1.0%    4.4%
-all-from-start-off-neurons            8          0         0   99.4%    3.7%   99.1%   99.8%    0.1%    0.1%    0.9%    3.7%
+all-from-start-off-neurons            8          0         0   98.7%    3.9%   99.3%   99.6%    0.1%    0.3%    0.9%    3.9%
 all-from-start-off-zero               8          0         0   99.1%    3.8%   99.5%   99.8%    0.4%    0.1%    0.5%    1.2%
 multiply-first-off-bits               8          0         0   98.9%    3.6%   99.5%   99.8%    0.1%    0.1%    0.5%    0.6%
-multiply-first-off-neurons            8          0         0   97.5%    4.0%   99.3%   99.3%    0.0%    0.0%    0.0%    0.1%
+multiply-first-off-neurons            8          0         0   99.2%    3.9%   99.7%   99.8%    0.1%    0.2%    0.3%    0.6%
 multiply-first-off-zero               8          0         0   98.9%    3.6%   99.5%   99.7%    0.4%    0.2%    0.4%    0.7%
 only-add-off-bits                     8          0         0   17.8%       -       -       -    0.0%    0.1%       -       -
-only-add-off-neurons                  8          0         0   81.9%       -       -       -    0.0%    0.0%       -       -
+only-add-off-neurons                  8          0         0   85.8%       -       -       -    0.0%    0.0%       -       -
 only-add-off-zero                     8          0         0   12.8%       -       -       -    0.0%    0.3%       -       -
 only-copy-off-bits                    8          0         0       -       -       -  100.0%    0.0%       -       -  100.0%
-only-copy-off-neurons                 8          0         0       -       -       -  100.0%    0.0%       -       -  100.0%
+only-copy-off-neurons                 8          0         0       -       -       -  100.0%    0.0%       -       -   96.4%
 only-copy-off-zero                    8          0         0       -       -       -  100.0%    0.0%       -       -  100.0%
 only-multiply-off-bits                8          0         0       -    0.7%       -       -    0.0%       -       -       -
 only-multiply-off-neurons             8          0         0       -    1.4%       -       -    0.0%       -       -       -
 only-multiply-off-zero                8          0         0       -    0.5%       -       -    0.0%       -       -       -
 only-xor-off-bits                     8          0         0       -       -    5.8%       -    0.0%       -    0.6%       -
-only-xor-off-neurons                  8          0         0       -       -   10.3%       -    0.0%       -    1.0%       -
+only-xor-off-neurons                  8          0         0       -       -   43.8%       -    0.0%       -    1.2%       -
 only-xor-off-zero                     8          0         0       -       -    7.1%       -    0.0%       -    0.8%       -
 oracle-off-bits                       3          3         3  100.0%  100.0%   10.0%  100.0%  100.0%  100.0%    0.4%  100.0%
 oracle-off-neurons                    3          3         3  100.0%  100.0%   10.0%  100.0%  100.0%  100.0%    0.4%  100.0%

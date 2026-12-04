@@ -1,0 +1,48 @@
+sum-plain-1 --task linear --linear-part add --rule plain --layers 64,64 --seed 1 --steps 4000000
+sum-plain-2 --task linear --linear-part add --rule plain --layers 64,64 --seed 2 --steps 4000000
+sum-plain-3 --task linear --linear-part add --rule plain --layers 64,64 --seed 3 --steps 4000000
+sum-plain-4 --task linear --linear-part add --rule plain --layers 64,64 --seed 4 --steps 4000000
+sum-plain-5 --task linear --linear-part add --rule plain --layers 64,64 --seed 5 --steps 4000000
+sum-plain-6 --task linear --linear-part add --rule plain --layers 64,64 --seed 6 --steps 4000000
+sum-plain-7 --task linear --linear-part add --rule plain --layers 64,64 --seed 7 --steps 4000000
+sum-plain-8 --task linear --linear-part add --rule plain --layers 64,64 --seed 8 --steps 4000000
+sum-adder-1 --task linear --linear-part add --rule flip-strength --layers 64,64 --calculator adder --calculator-layer 2 --calculator-to-answer 4 --seed 1 --steps 4000000
+sum-adder-2 --task linear --linear-part add --rule flip-strength --layers 64,64 --calculator adder --calculator-layer 2 --calculator-to-answer 4 --seed 2 --steps 4000000
+sum-adder-3 --task linear --linear-part add --rule flip-strength --layers 64,64 --calculator adder --calculator-layer 2 --calculator-to-answer 4 --seed 3 --steps 4000000
+sum-adder-4 --task linear --linear-part add --rule flip-strength --layers 64,64 --calculator adder --calculator-layer 2 --calculator-to-answer 4 --seed 4 --steps 4000000
+sum-adder-5 --task linear --linear-part add --rule flip-strength --layers 64,64 --calculator adder --calculator-layer 2 --calculator-to-answer 4 --seed 5 --steps 4000000
+sum-adder-6 --task linear --linear-part add --rule flip-strength --layers 64,64 --calculator adder --calculator-layer 2 --calculator-to-answer 4 --seed 6 --steps 4000000
+sum-adder-7 --task linear --linear-part add --rule flip-strength --layers 64,64 --calculator adder --calculator-layer 2 --calculator-to-answer 4 --seed 7 --steps 4000000
+sum-adder-8 --task linear --linear-part add --rule flip-strength --layers 64,64 --calculator adder --calculator-layer 2 --calculator-to-answer 4 --seed 8 --steps 4000000
+sum-adder-only-route-1 --task linear --linear-part add --rule flip-strength --layers 64,32 --calculator adder --calculator-layer 2 --calculator-to-answer 4 --seed 1 --steps 4000000
+sum-adder-only-route-2 --task linear --linear-part add --rule flip-strength --layers 64,32 --calculator adder --calculator-layer 2 --calculator-to-answer 4 --seed 2 --steps 4000000
+sum-adder-only-route-3 --task linear --linear-part add --rule flip-strength --layers 64,32 --calculator adder --calculator-layer 2 --calculator-to-answer 4 --seed 3 --steps 4000000
+sum-adder-only-route-4 --task linear --linear-part add --rule flip-strength --layers 64,32 --calculator adder --calculator-layer 2 --calculator-to-answer 4 --seed 4 --steps 4000000
+sum-adder-only-route-5 --task linear --linear-part add --rule flip-strength --layers 64,32 --calculator adder --calculator-layer 2 --calculator-to-answer 4 --seed 5 --steps 4000000
+sum-adder-only-route-6 --task linear --linear-part add --rule flip-strength --layers 64,32 --calculator adder --calculator-layer 2 --calculator-to-answer 4 --seed 6 --steps 4000000
+sum-adder-only-route-7 --task linear --linear-part add --rule flip-strength --layers 64,32 --calculator adder --calculator-layer 2 --calculator-to-answer 4 --seed 7 --steps 4000000
+sum-adder-only-route-8 --task linear --linear-part add --rule flip-strength --layers 64,32 --calculator adder --calculator-layer 2 --calculator-to-answer 4 --seed 8 --steps 4000000
+sum-adder-helper-1 --task linear --linear-part add --rule helper --layers 64,64 --calculator adder --calculator-layer 2 --calculator-to-answer 4 --seed 1 --steps 4000000
+sum-adder-helper-2 --task linear --linear-part add --rule helper --layers 64,64 --calculator adder --calculator-layer 2 --calculator-to-answer 4 --seed 2 --steps 4000000
+sum-adder-helper-3 --task linear --linear-part add --rule helper --layers 64,64 --calculator adder --calculator-layer 2 --calculator-to-answer 4 --seed 3 --steps 4000000
+sum-adder-helper-4 --task linear --linear-part add --rule helper --layers 64,64 --calculator adder --calculator-layer 2 --calculator-to-answer 4 --seed 4 --steps 4000000
+sum-adder-helper-5 --task linear --linear-part add --rule helper --layers 64,64 --calculator adder --calculator-layer 2 --calculator-to-answer 4 --seed 5 --steps 4000000
+sum-adder-helper-6 --task linear --linear-part add --rule helper --layers 64,64 --calculator adder --calculator-layer 2 --calculator-to-answer 4 --seed 6 --steps 4000000
+sum-adder-helper-7 --task linear --linear-part add --rule helper --layers 64,64 --calculator adder --calculator-layer 2 --calculator-to-answer 4 --seed 7 --steps 4000000
+sum-adder-helper-8 --task linear --linear-part add --rule helper --layers 64,64 --calculator adder --calculator-layer 2 --calculator-to-answer 4 --seed 8 --steps 4000000
+product-plain-1 --task linear --linear-part multiply --rule plain --layers 64,64 --seed 1 --steps 4000000
+product-plain-2 --task linear --linear-part multiply --rule plain --layers 64,64 --seed 2 --steps 4000000
+product-plain-3 --task linear --linear-part multiply --rule plain --layers 64,64 --seed 3 --steps 4000000
+product-plain-4 --task linear --linear-part multiply --rule plain --layers 64,64 --seed 4 --steps 4000000
+product-plain-5 --task linear --linear-part multiply --rule plain --layers 64,64 --seed 5 --steps 4000000
+product-plain-6 --task linear --linear-part multiply --rule plain --layers 64,64 --seed 6 --steps 4000000
+product-plain-7 --task linear --linear-part multiply --rule plain --layers 64,64 --seed 7 --steps 4000000
+product-plain-8 --task linear --linear-part multiply --rule plain --layers 64,64 --seed 8 --steps 4000000
+product-multiplier-only-route-1 --task linear --linear-part multiply --rule flip-strength --layers 64,16 --calculator multiplier --calculator-layer 2 --calculator-to-answer 4 --seed 1 --steps 4000000
+product-multiplier-only-route-2 --task linear --linear-part multiply --rule flip-strength --layers 64,16 --calculator multiplier --calculator-layer 2 --calculator-to-answer 4 --seed 2 --steps 4000000
+product-multiplier-only-route-3 --task linear --linear-part multiply --rule flip-strength --layers 64,16 --calculator multiplier --calculator-layer 2 --calculator-to-answer 4 --seed 3 --steps 4000000
+product-multiplier-only-route-4 --task linear --linear-part multiply --rule flip-strength --layers 64,16 --calculator multiplier --calculator-layer 2 --calculator-to-answer 4 --seed 4 --steps 4000000
+product-multiplier-only-route-5 --task linear --linear-part multiply --rule flip-strength --layers 64,16 --calculator multiplier --calculator-layer 2 --calculator-to-answer 4 --seed 5 --steps 4000000
+product-multiplier-only-route-6 --task linear --linear-part multiply --rule flip-strength --layers 64,16 --calculator multiplier --calculator-layer 2 --calculator-to-answer 4 --seed 6 --steps 4000000
+product-multiplier-only-route-7 --task linear --linear-part multiply --rule flip-strength --layers 64,16 --calculator multiplier --calculator-layer 2 --calculator-to-answer 4 --seed 7 --steps 4000000
+product-multiplier-only-route-8 --task linear --linear-part multiply --rule flip-strength --layers 64,16 --calculator multiplier --calculator-layer 2 --calculator-to-answer 4 --seed 8 --steps 4000000

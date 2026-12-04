@@ -23,19 +23,39 @@ inline constexpr std::size_t OPERATOR_BITS = 2;
 inline constexpr std::array<char, OPERATOR_COUNT> OPERATOR_CHARS{'+', '*', '^',
                                                                  '='};
 
+enum class TaskKind : std::uint8_t {
+  OPERATORS,
+  LINEAR,
+};
+
+enum class LinearPart : std::uint8_t {
+  WHOLE,
+  MULTIPLY_ONLY,
+  ADD_ONLY,
+};
+
 struct Example {
   Bits a = 0;
   Bits b = 0;
   Operator op = Operator::ADD;
+  Bits x = 0;
 };
 
 struct Task {
   std::size_t operand_bits = 8;
   std::vector<Operator> operators{Operator::ADD, Operator::MULTIPLY,
                                   Operator::XOR, Operator::RETURN_A};
+  TaskKind kind = TaskKind::OPERATORS;
+  LinearPart linear_part = LinearPart::WHOLE;
+
+  static Task linear(std::size_t operand_bits,
+                     LinearPart part = LinearPart::WHOLE) {
+    return {operand_bits, {Operator::ADD}, TaskKind::LINEAR, part};
+  }
 
   std::size_t input_bits() const {
-    return 2 * operand_bits + OPERATOR_BITS;
+    return kind == TaskKind::LINEAR ? 3 * operand_bits
+                                    : 2 * operand_bits + OPERATOR_BITS;
   }
   std::size_t result_bits() const {
     return 2 * operand_bits;

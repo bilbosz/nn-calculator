@@ -5,15 +5,30 @@
 #include "task.hpp"
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <vector>
 
 namespace experiment {
 
+inline constexpr std::size_t LINEAR_SAMPLE_SIZE = 65536;
+inline constexpr std::uint32_t LINEAR_SAMPLE_SEED = 0x5eed5eedu;
+
 struct OperatorScore {
   std::uint64_t examples = 0;
   std::uint64_t correct_bits = 0;
   std::uint64_t correct_answers = 0;
+};
+
+struct CalculatorScore {
+  std::uint64_t examples = 0;
+  std::uint64_t exact = 0;
+  std::vector<std::uint64_t> matches_straight;
+  std::vector<std::uint64_t> matches_swapped;
+  std::vector<std::uint64_t> ones;
+
+  double accuracy() const;
+  double input_agreement() const;
 };
 
 struct Evaluation {
@@ -22,6 +37,7 @@ struct Evaluation {
   std::uint64_t examples = 0;
 
   std::vector<std::uint64_t> multiply_correct_per_bit;
+  std::vector<std::uint64_t> correct_per_bit;
 
   std::uint64_t calculator_examples = 0;
   std::uint64_t calculator_exact = 0;
@@ -33,6 +49,8 @@ struct Evaluation {
   std::array<std::uint64_t, OPERATOR_COUNT> calculator_gives_answer{};
   std::array<std::array<std::uint64_t, COMMAND_COUNT>, OPERATOR_COUNT>
       command_chosen{};
+
+  std::vector<CalculatorScore> calculators;
 
   double mean_loss() const;
   double bit_accuracy(Operator op, std::size_t result_bits) const;

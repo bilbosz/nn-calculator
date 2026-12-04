@@ -107,6 +107,8 @@ Described in `EXPERIMENT.md`. Claude wrote and ran a reference implementation on
 - [x] Showing the calculator's inputs to the next layer beside its output (the user's question, 2026-12-04): does not help, and hurts when those inputs also take the ordinary slope
 - [x] A calculator with eight commands, `+ − × / and or not off` (the user, 2026-12-04): the network does not learn to pick a command by itself; it keeps the right commands once a helper phase has taught them
 - [x] Which form of `off` works best, ordinary neurons with the ordinary rule or a command like the others (the user's question, 2026-12-04): no difference to either result; only the ordinary-neurons form gets used as a switch
+- [x] A more ambitious task with more than one calculator, compared with and without (the user's question, 2026-12-04): `a·x + b` with a multiplier and an adder in two layers. Nothing is learned from random weights (0.7% against 1.2% for the plain network); with the adder taught for the first 20,000 steps both calculators work in 8 of 8 runs
+- [x] Whether the flip rule finds an adder: no, not even alone on `a + b`
 
 ### 9.2 Open
 
@@ -115,7 +117,10 @@ Described in `EXPERIMENT.md`. Claude wrote and ran a reference implementation on
 - [ ] What the calculator is fed on add, xor and copy examples
 - [ ] Whether the one-sided estimate is the reason the slope-based flip rule finds what the measured one does not
 - [ ] A way to do without the starting wiring or without the multiplication-first phase
-- [ ] More than one calculator
+- [ ] The zeros of a polynomial (the user's suggestion); the first degree, `a·x = b`, needs a division
+- [ ] Why the flip rule finds a multiplier and not an adder
+- [ ] A chain that needs no helper phase at all
+- [ ] Three or more calculators, two with commands, or the other order `(a + b)·x`
 - [ ] How the network could find a command by itself: test all seven other commands in place of the three one flip away, other command codes, a shorter helper phase
 - [ ] A task that needs the other commands (`−`, `/`, `and`, `not` are never the answer to the four operators)
 - [ ] Decide whether the user builds their own version in `src/`

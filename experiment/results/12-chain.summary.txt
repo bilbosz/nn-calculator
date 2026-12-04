@@ -1,0 +1,14 @@
+runs named                             runs ans>=99.9  c1>=99.9  c2>=99.9  answers    calc1    calc2     bits  inputs1  inputs2
+both                                      8         0         0         0     0.7%     0.3%     0.0%    75.8%    56.6%    60.5%
+both-23-of-3-multiply-first               8         0         0         0     1.1%     0.4%     0.0%    77.4%    51.3%    60.0%
+both-multiply-first                       8         0         0         0     1.0%     0.3%     0.0%    76.6%    52.7%    61.4%
+both-not-joined-multiply-first            8         0         0         0     0.9%     0.2%     0.0%    76.3%    50.4%    56.9%
+both-of-3-multiply-first                  8         0         0         0     1.1%     0.4%     0.0%    77.3%    50.3%    58.0%
+both-only-route-zero-multiply-first       8         0         0         0     0.8%    11.2%     0.0%    70.9%    57.4%    54.8%
+both-zero                                 8         0         0         0     0.7%     0.3%     0.0%    75.6%    53.5%    61.3%
+both-zero-multiply-first                  8         0         1         0    26.8%    29.5%     0.1%    83.8%    72.7%    66.2%
+multiplier                                8         0         0         -     1.6%     2.9%        -    76.5%    68.4%        -
+multiplier-multiply-first                 8         0         0         -    23.2%    27.9%        -    82.7%    84.9%        -
+plain-2                                   8         0         -         -     1.2%        -        -    77.8%        -        -
+plain-2-multiply-first                    8         0         -         -     1.5%        -        -    78.8%        -        -
+plain-3                                   8         0         -         -     0.9%        -        -    76.9%        -        -

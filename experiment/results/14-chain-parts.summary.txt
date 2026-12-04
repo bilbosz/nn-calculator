@@ -1,0 +1,7 @@
+runs named                             runs ans>=99.9  c1>=99.9  c2>=99.9  answers    calc1    calc2     bits  inputs1  inputs2
+product-multiplier-only-route             8         6         6         -    75.1%    75.0%        -    91.7%    89.8%        -
+product-plain                             8         0         -         -     6.3%        -        -    84.4%        -        -
+sum-adder                                 8         3         0         -    96.0%     0.0%        -    99.7%    56.3%        -
+sum-adder-helper                          8         8         8         -   100.0%   100.0%        -   100.0%   100.0%        -
+sum-adder-only-route                      8         0         0         -    74.1%     0.0%        -    97.9%    54.8%        -
+sum-plain                                 8         8         -         -   100.0%        -        -   100.0%        -        -

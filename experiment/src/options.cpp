@@ -62,6 +62,17 @@ constexpr auto OFF_MODE_NAMES = std::array{
     OffModeName{OffMode::NEURONS, "neurons"},
 };
 
+struct CalculatorKindName {
+  CalculatorKind kind;
+  std::string_view name;
+};
+
+constexpr auto CALCULATOR_KIND_NAMES = std::array{
+    CalculatorKindName{CalculatorKind::MULTIPLIER, "multiplier"},
+    CalculatorKindName{CalculatorKind::COMMANDS, "commands"},
+    CalculatorKindName{CalculatorKind::ADDER, "adder"},
+};
+
 std::string_view to_string(Rule rule) {
   return std::ranges::find(RULE_NAMES, rule, &RuleName::rule)->name;
 }
@@ -112,6 +123,26 @@ parse_operators(std::string_view text) {
   return operators;
 }
 
+static std::optional<std::vector<CalculatorKind>>
+parse_calculator_kinds(std::string_view text) {
+  auto kinds = std::vector<CalculatorKind>{};
+  while (!text.empty()) {
+    const auto comma = std::min(text.find(','), text.size());
+    const auto it =
+        std::ranges::find(CALCULATOR_KIND_NAMES, text.substr(0, comma),
+                          &CalculatorKindName::name);
+    if (it == CALCULATOR_KIND_NAMES.end()) {
+      return std::nullopt;
+    }
+    kinds.push_back(it->kind);
+    text.remove_prefix(std::min(comma + 1, text.size()));
+  }
+  if (kinds.empty()) {
+    return std::nullopt;
+  }
+  return kinds;
+}
+
 template <typename Value>
 static bool assign(Value &target, std::optional<Value> parsed) {
   if (!parsed) {
@@ -135,14 +166,36 @@ static bool assign_option(Options &options, std::string_view name,
     return assign(options.hidden_layers, parse_sizes(value));
   }
   if (name == "--calculator-layer") {
-    return assign(options.calculator_layer, parse_number<std::size_t>(value));
+    return assign(options.calculator_layers, parse_sizes(value));
+  }
+  if (name == "--task") {
+    options.task = value == "linear" ? TaskKind::LINEAR : TaskKind::OPERATORS;
+    return value == "linear" || value == "operators";
+  }
+  if (name == "--linear-part") {
+    if (value == "whole") {
+      options.linear_part = LinearPart::WHOLE;
+    } else if (value == "multiply") {
+      options.linear_part = LinearPart::MULTIPLY_ONLY;
+    } else if (value == "add") {
+      options.linear_part = LinearPart::ADD_ONLY;
+    } else {
+      return false;
+    }
+    return true;
+  }
+  if (name == "--adder-starts-at-zero") {
+    return assign(options.adder_starts_at_zero, parse_number<Scalar>(value));
+  }
+  if (name == "--calculator-to-calculator") {
+    return assign(options.calculator_to_calculator,
+                  parse_number<Scalar>(value));
   }
   if (name == "--operand-bits") {
     return assign(options.operand_bits, parse_number<std::size_t>(value));
   }
   if (name == "--calculator") {
-    options.commands = value == "commands";
-    return options.commands || value == "multiplier";
+    return assign(options.calculator_kinds, parse_calculator_kinds(value));
   }
   if (name == "--off") {
     const auto it =
@@ -206,6 +259,9 @@ static bool assign_option(Options &options, std::string_view name,
     options.inputs_visible = flag && *flag != 0;
     return flag.has_value();
   }
+  if (name == "--helper-calculator") {
+    return assign(options.helper_calculator, parse_number<std::size_t>(value));
+  }
   if (name == "--helper-steps") {
     return assign(options.helper_steps, parse_number<std::uint64_t>(value));
   }
@@ -232,13 +288,26 @@ static bool is_consistent(const Options &options) {
   if (options.rule == Rule::PLAIN) {
     return true;
   }
+  const auto &kinds = options.calculator_kinds;
+  const auto &layers = options.calculator_layers;
+  const auto &hidden = options.hidden_layers;
+  const auto count = kinds.size();
+  if (count != layers.size()) {
+    return false;
+  }
+  const auto is_trial = [](Rule rule) {
+    return rule == Rule::TRIAL_STRENGTH || rule == Rule::TRIAL_DIRECTION;
+  };
+  const auto one_multiplier =
+      count == 1 && kinds.front() == CalculatorKind::MULTIPLIER;
   const auto multiplier_only =
       options.self_test || options.rule == Rule::BEST_STRENGTH ||
       options.rule == Rule::BEST_DIRECTION || options.rule == Rule::GATES;
-  if (options.commands && multiplier_only) {
+  if (multiplier_only && !one_multiplier) {
     return false;
   }
-  if ((options.start_command || options.command_rule) && !options.commands) {
+  if ((options.start_command || options.command_rule) &&
+      !options.has_commands()) {
     return false;
   }
   const auto fits_commands = [](Rule rule) {
@@ -249,19 +318,39 @@ static bool is_consistent(const Options &options) {
   if (options.command_rule && !fits_commands(*options.command_rule)) {
     return false;
   }
-  const auto calculator = options.calculator();
-  for (auto layer = options.calculator_layer;
-       options.calculator_to_answer != 0.0f &&
-       layer < options.hidden_layers.size();
-       ++layer) {
-    if (options.hidden_layers[layer] < calculator.output_bits()) {
+  if (count > 1 && (options.has_commands() || is_trial(options.rule))) {
+    return false;
+  }
+  if (count < 2 && options.calculator_to_calculator != 0.0f) {
+    return false;
+  }
+  if (options.helper_calculator > count) {
+    return false;
+  }
+
+  for (auto which = 0uz; which < count; ++which) {
+    const auto calculator = options.calculator(which);
+    const auto layer = layers[which];
+    if (layer < 1 || layer > hidden.size() ||
+        hidden[layer - 1] < calculator.input_bits()) {
       return false;
     }
+    const auto is_last = which + 1 == count;
+    const auto wired = is_last ? options.calculator_to_answer != 0.0f
+                               : options.calculator_to_calculator != 0.0f;
+    const auto wired_until = is_last ? hidden.size() : layers[which + 1] - 1;
+    if (!is_last && (layers[which + 1] <= layer ||
+                     (wired && options.calculator(which + 1).operand_bits <
+                                   calculator.output_bits()))) {
+      return false;
+    }
+    for (auto later = layer; wired && later < wired_until; ++later) {
+      if (hidden[later] < calculator.output_bits()) {
+        return false;
+      }
+    }
   }
-  return options.calculator_layer >= 1 &&
-         options.calculator_layer <= options.hidden_layers.size() &&
-         options.hidden_layers[options.calculator_layer - 1] >=
-             calculator.input_bits();
+  return true;
 }
 
 std::optional<Options> Options::parse(int argc, char **argv) {
@@ -296,10 +385,18 @@ std::string Options::usage() {
       "  --rule NAME             how slopes pass the calculator (see below)\n"
       "  --layers N,N,...        neurons in each in-between layer (64,64)\n"
       "  --calculator-layer K    in-between layer holding the calculator (2)\n"
-      "  --operand-bits N        bits of a and of b, 2 to 8 (8)\n"
+      "  --task NAME             operators: a, b and an operator in, the\n"
+      "                          result out. linear: a, x and b in,\n"
+      "                          a * x + b out (operators)\n"
+      "  --operand-bits N        bits of each input number, 2 to 8 (8)\n"
       "  --calculator KIND       multiplier: two operands in, a * b out\n"
       "                          commands: three more inputs pick one of\n"
-      "                          + - * / and or not off (multiplier)\n"
+      "                          + - * / and or not off\n"
+      "                          adder: two numbers as wide as the answer in,\n"
+      "                          their sum out (multiplier)\n"
+      "                          For several calculators give both lists with\n"
+      "                          commas: --calculator multiplier,adder\n"
+      "                          --calculator-layer 1,2\n"
       "  --off MODE              what the next layer sees when the command\n"
       "                          is off. zero: 0. bits: the two operands as\n"
       "                          bits. neurons: the operand neurons as they\n"
@@ -315,8 +412,15 @@ std::string Options::usage() {
       "  --steps N               training steps (2000000)\n"
       "  --reports N             measurements during training (20)\n"
       "  --helper-steps N        first N steps use the helper rule (0)\n"
+      "  --helper-calculator K   the helper phase teaches only the K-th\n"
+      "                          calculator; the others keep --rule\n"
+      "                          (0 = all of them)\n"
       "  --first-operators CHARS operators of the first --first-steps steps\n"
       "  --first-steps N         length of that first phase (0)\n"
+      "                          With --task linear, --first-operators '*'\n"
+      "                          keeps b at 0 in that phase (a * x alone), "
+      "and\n"
+      "                          '+' keeps x at 1 (a + b alone)\n"
       "  --sample-inputs 0|1     in training, a calculator input bit is 1\n"
       "                          with a chance equal to its neuron value (0)\n"
       "  --inputs-visible 0|1    the next layer also sees the calculator's\n"
@@ -328,6 +432,17 @@ std::string Options::usage() {
       "  --calculator-to-answer W  starting weight that carries calculator\n"
       "                          output bit j to answer bit j, through neuron\n"
       "                          j of each layer in between (0 = random)\n"
+      "  --calculator-to-calculator W  starting weight that carries output\n"
+      "                          bit j of a calculator to bit j of the first\n"
+      "                          operand of the next calculator (0 = random)\n"
+      "  --linear-part NAME      with --task linear: whole (default), or one\n"
+      "                          part of it for training and measuring alike:\n"
+      "                          multiply (b is always 0) or add (x is 1)\n"
+      "  --adder-starts-at-zero W  an adder's second operand starts at 0 for\n"
+      "                          every input: the weights into its neurons\n"
+      "                          are 0 and their bias is -W, so the adder\n"
+      "                          starts out passing its first operand through\n"
+      "                          (0 = off)\n"
       "  --seed N                (1)\n"
       "\n"
       "rules:\n"};
@@ -350,6 +465,19 @@ std::string Options::summary() const {
   for (const auto op : first_operators) {
     first_operator_chars += OPERATOR_CHARS[std::to_underlying(op)];
   }
+  auto calculator_layer_list = std::string{};
+  for (const auto layer : calculator_layers) {
+    calculator_layer_list +=
+        std::format("{}{}", calculator_layer_list.empty() ? "" : ",", layer);
+  }
+  auto calculator_list = std::string{};
+  for (const auto kind : calculator_kinds) {
+    calculator_list +=
+        std::format("{}{}", calculator_list.empty() ? "" : ",",
+                    std::ranges::find(CALCULATOR_KIND_NAMES, kind,
+                                      &CalculatorKindName::kind)
+                        ->name);
+  }
   return std::format(
       "rule={} layers={} calculator-layer={} operand-bits={} operators={} "
       "steps={} helper-steps={} first-operators={} first-steps={} "
@@ -357,16 +485,23 @@ std::string Options::summary() const {
       "learning-rate={} "
       "calculator-scale={} calculator-to-answer={} seed={} calculator={} "
       "off={} command-scale={} start-command={} start-command-bias={} "
-      "command-rule={}",
-      to_string(rule), layers, calculator_layer, operand_bits, operator_chars,
-      steps, helper_steps, first_operator_chars, first_steps,
+      "command-rule={} task={} calculator-to-calculator={} "
+      "adder-starts-at-zero={} linear-part={} helper-calculator={}",
+      to_string(rule), layers, calculator_layer_list, operand_bits,
+      operator_chars, steps, helper_steps, first_operator_chars, first_steps,
       sample_inputs ? 1 : 0, inputs_visible ? 1 : 0,
       visible_inputs_learn ? 1 : 0, learning_rate, calculator_scale,
-      calculator_to_answer, seed, commands ? "commands" : "multiplier",
+      calculator_to_answer, seed, calculator_list,
       std::ranges::find(OFF_MODE_NAMES, off, &OffModeName::mode)->name,
       command_scale,
       start_command ? COMMAND_NAMES[std::to_underlying(*start_command)] : "-",
-      start_command_bias, to_string(command_rule.value_or(rule)));
+      start_command_bias, to_string(command_rule.value_or(rule)),
+      task == TaskKind::LINEAR ? "linear" : "operators",
+      calculator_to_calculator, adder_starts_at_zero,
+      linear_part == LinearPart::WHOLE           ? "whole"
+      : linear_part == LinearPart::MULTIPLY_ONLY ? "multiply"
+                                                 : "add",
+      helper_calculator);
 }
 
 } // namespace experiment

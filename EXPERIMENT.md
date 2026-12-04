@@ -2,7 +2,7 @@
 
 Notes on the secondary experiment: the idea, what Claude's reference runs showed, and what is still open.
 
-- **State:** a reference implementation exists in `experiment/`, written and run by Claude on 2026-12-04 at the user's request. The user has not built their own version. The calculator with eight commands (part 8) was added the same day.
+- **State:** a reference implementation exists in `experiment/`, written and run by Claude on 2026-12-04 at the user's request. The user has not built their own version. The calculator with eight commands (part 8) and the task with two calculators (part 9) were added the same day.
 - **Kind of result:** measurements on one small task, with 3 to 16 random seeds per setup. They show what happened here, not a general law.
 - **Replaces:** the earlier idea in `CHAT.md` (a gate, four heads and a helper loss). The user dropped it as not interesting on 2026-12-03. That file is still in git history, last in commit `289d100`.
 
@@ -19,6 +19,7 @@ The user's, 2026-12-03.
 - **One operation:** the calculator only multiplies. Multiplication is the one operator the plain network cannot learn. (the user, 2026-12-04)
 - **Backward pass:** flip one calculator input bit, see which output bits change, and blame the input bit by that. It is done on the fly, during the backward pass. (the user, 2026-12-03 and 2026-12-04)
 - **More operations:** after the multiplier runs, the calculator got eight commands: `+`, `−`, `×`, `/`, `and`, `or`, `not` and `off`, picked by three more input neurons. The network's own input and output stay as they are. `off` replaced the `nand` of the first list. (the user, 2026-12-04)
+- **A larger task, more calculators:** the user asked for something more ambitious, compared with and without calculators, "maybe multiple", and suggested the zeros of a polynomial. The step taken first is `a·x + b`, with a multiplier and an adder in two layers, one after the other. That step is Claude's proposal; the user agreed to it. (2026-12-04)
 
 The forward pass is the easy part. The backward pass is the experiment: the calculator has no slope, so ordinary backpropagation stops at it.
 
@@ -45,6 +46,19 @@ With eight commands in place of the one multiplication (part 8), the network did
 
 - It keeps the right commands once it has them. After 300,000 steps with a helper loss, it held them alone for 3.7 million more steps in 48 of 48 runs, with all four operators 100.0% right.
 - The three forms of `off` that were tried made no difference to either result.
+
+With two calculators in a row (part 9: `a·x + b`, a multiplier and then an adder), nothing was learned from random weights either. Whole answers right, as means of 8 seeds:
+
+| Network | `a·x + b` |
+|---|---|
+| Plain, 24-64-64-16 | 1.2% |
+| The same with both calculators, nothing taught | 0.7% |
+| Both calculators, the adder taught for the first 20,000 steps | 100.0% |
+| The multiplier alone, fed its true inputs for the whole run | 95.2% |
+
+- Teaching the last calculator for a short phase was enough. The first one was found without a helper for its inputs, and both were kept for the rest of the 4 million steps, in 8 of 8 runs.
+- The flip rule does not find an adder, not even alone on `a + b`. Claude's reading is that this, and not the chain, stops the runs without teaching.
+- A taught multiplier alone was lost again in 8 of 8 runs. With the adder behind it, it was kept in 40 of 40.
 
 ## The reference implementation
 
@@ -122,12 +136,36 @@ An option, `--calculator-to-answer W`. Before training, the weight from calculat
 
 An option, `--first-operators '*' --first-steps N`. For the first `N` steps every example is a multiplication. After that all four operators are drawn as usual.
 
+### The second task, with two calculators
+
+An option, `--task linear`, added for part 9. The first task stays the default.
+
+| | |
+|---|---|
+| Task | three numbers of 8 bits, `a`, `x` and `b`: 24 input bits. The answer is `a·x + b` in 16 bits (at most 65,280) |
+| Layers | 24, 64, 64, 16 |
+| First in-between layer | 48 ordinary neurons and the 16 input neurons of a multiplier |
+| Second in-between layer | 32 ordinary neurons and the 32 input neurons of an adder: two operands of 16 bits each |
+| Adder output | the 16 bits of the sum; a sum that does not fit wraps around |
+| What the answer layer sees | the 32 ordinary neurons and the 16 output bits of the adder |
+| Backward pass | the rule is applied at each calculator. Slopes from the answer pass through the adder, then through the weights of the second layer, then through the multiplier |
+| Measured on | a fixed sample of 65,536 of the 16.8 million inputs, the same in every run |
+
+Neither calculator has commands. The options that go with it:
+
+- **Joined** (`--calculator-to-calculator W`): a second starting wiring, from output bit j of the multiplier to neuron j of the adder's first operand, set like the wiring to the answer.
+- **The adder starts at zero** (`--adder-starts-at-zero W`): the weights into the 16 neurons of the adder's second operand start at 0 and their bias at `−W`. The adder then starts out passing its first operand through.
+- **`b` = 0 first** (`--first-operators '*' --first-steps N`): for the first `N` steps `b` is always 0, so the answer is the product alone. This is "multiplication first" for this task.
+- **A helper for one calculator** (`--helper-calculator K`): the helper phase aims only the K-th calculator's input neurons at its true inputs. Those are `a` and `x` for the multiplier, and `a·x` and `b` for the adder.
+- **One part alone** (`--linear-part multiply` or `add`): `b` is always 0, or `x` is always 1, in training and in the measurements.
+
 ## Results
 
 The tables are from `experiment/results/`, made by the job files in `experiment/jobs/`. Details such as single bits or single operators come from the full output of the runs, which is not stored; running a job file again gives the same numbers.
 
 - **"Calculator right"** means its output is exactly `a * b` on at least 99.9% of all 65,536 multiply examples.
 - **Percentages** are means over the seeds.
+- Part 9 has its own task and says there what "right" means.
 
 ### 1. From random weights, with nothing added
 
@@ -278,20 +316,22 @@ The task is unchanged: add, multiply, xor and copy. So `+` and `×` are the comm
 | Operator trained | `zero` | `bits` | `neurons` | The calculator gives the answer |
 |---|---|---|---|---|
 | Multiply | 0.5% | 0.7% | 1.4% | never: 0 of 24 runs |
-| Add | 12.8% | 17.8% | 81.9% | on under 1% of the examples |
-| Xor | 7.1% | 5.8% | 10.3% | on about 1% |
-| Copy | 100.0% | 100.0% | 100.0% | always: 24 of 24 runs |
+| Add | 12.8% | 17.8% | 85.8% | on under 1% of the examples |
+| Xor | 7.1% | 5.8% | 43.8% | on about 1% |
+| Copy | 100.0% | 100.0% | 100.0% | on 99.9% or more in 23 of 24 runs |
 
-- Copy works through the calculator, mostly with `or` (`a or 0`) and sometimes with `and`.
+- Copy works through the calculator. The most picked command is `or` (`a or 0`) in 18 of the 24 runs, `and` in 3, `−` in 2 and `off` in 1.
 - Multiply does not. The plain multiplier in the same setup was right in 7 of 8 runs (part 3).
-- Add with the `neurons` form is not the calculator's doing. The network picks `off` (the most picked command in 7 of 8 runs) and learns add in the passed-through neurons, as a plain network would. 3 of 8 runs reached 99.9%.
+- Add with the `neurons` form is not the calculator's doing. The network picks `off` (the most picked command in 8 of 8 runs) and learns add in the passed-through neurons, as a plain network would. 3 of 8 runs reached 99.9%.
+- Xor with the `neurons` form is the same: `off` is the most picked command in 6 of 8 runs, and 2 of 8 reached 99.9%.
+- The single runs behind these two means lie far apart (add from 5.0% to 100.0%, xor from 5.8% to 100.0%), so the means move a lot when a few runs end differently. After a later change to the program, which altered only its rounding, they came out as 85.8% and 43.8% where they had been 81.9% and 10.3%, and the copy count as 23 of 24 where it had been 24 of 24. The counts of runs with the calculator right, in the tables below, stayed as they were.
 
 All four operators, the calculator in the middle layer (18, 64, 64, 64, 16), 8 seeds each:
 
 | Setup | Calculator right, `zero` / `bits` / `neurons` | Multiply answers right |
 |---|---|---|
-| All four operators from the first step | 0 / 0 / 0 of 8 | 3.5% to 3.8% |
-| Multiplication first, 300,000 steps | 0 / 0 / 0 of 8 | 3.6% to 4.0% |
+| All four operators from the first step | 0 / 0 / 0 of 8 | 3.5% to 3.9% |
+| Multiplication first, 300,000 steps | 0 / 0 / 0 of 8 | 3.6% to 3.9% |
 | `oracle`: the calculator is fed the true inputs, no starting wiring | 3 / 3 / 3 of 3 | 100.0% |
 
 - Multiply ends where the plain network is (4.4%). As a mean over the runs, the calculator's output is the true answer on under 5% of the examples of any operator.
@@ -316,7 +356,7 @@ All four operators, the calculator in the middle layer (18, 64, 64, 64, 16), 8 s
 | Real loss change, started on `+`, ten times smaller | 0 | 0 | 0 |
 | Real loss change, started on `off`, ten times smaller | 0 | 0 | 0 |
 
-- **With the flip rule the command never settles.** In rows 1, 2, 4 and 5 a single command was picked for 99% or more of the inputs in 1 of 96 runs. In the others the command changes from input to input, and the operand bits match `a` and `b` on about half the bits, which is chance. The runs started on `×` end on other commands, mostly `off` and `or`.
+- **With the flip rule the command never settles.** In rows 1, 2, 4 and 5 a single command was picked for 99% or more of the inputs in 3 of 96 runs. In the others the command changes from input to input, and the operand bits match `a` and `b` on about half the bits, which is chance. The runs started on `×` end on other commands, mostly `off` and `or`.
 - **With the real loss change it always settles, on any command.** All 144 runs of the six rows that use it with direction and strength ended with one command for every input. Without a starting command the 24 runs landed on `off` 13 times, `and` 7, `or` 2, `/` once and `×` once. The run that landed on `×` is the one run that learned to multiply.
 - **Started on `×` and left there, it is the multiplier of part 3 again.** The command does not move in the runs that work. That is a given answer, not a found one.
 
@@ -345,9 +385,90 @@ All four operators, the calculator in the middle layer (18, 64, 64, 64, 16), 8 s
 
 **Which form of `off` works best.** None of them makes the network use the calculator, and all of them keep a taught one. The differences seen:
 
-- **`neurons`** is the only form the network uses as a switch. In the first four-operator table, in the runs with multiplication first, `off` is the most picked command for every operator in nearly every run (31 of 32 pairs of run and operator), and the passed-through neurons then do ordinary work. That is why add alone reaches 81.9% there.
+- **`neurons`** is the only form the network uses as a switch. In the first four-operator table, in the runs with multiplication first, `off` is the most picked command in most cases (25 of 32 pairs of run and operator), and the passed-through neurons then do ordinary work. That is why add alone reaches 85.8% there.
 - **`zero`** gives the next layer nothing. The picks stay a mix of `or`, `and`, `not` and `off`.
 - **`bits`** showed no advantage over `zero`.
+
+### 9. Two calculators in a row: `a·x + b`
+
+The second task. `flip-strength` at both calculators, the starting wiring 4 from the last calculator to the answer, 8 seeds and 4,000,000 steps in every row.
+
+- **"Whole answers right"** is measured on the fixed sample.
+- **"Multiplier right"** means its output is exactly `a·x` on at least 99.9% of the sample. **"Adder right"** means its output is exactly the answer, `a·x + b`, on at least 99.9%.
+- **"`b` = 0 first"** lasts 300,000 steps. "Joined" and "starts at zero" are the options described above, with 4 and 2.
+
+**From random weights.**
+
+| Setup | Whole answers right | Multiplier right | Adder right |
+|---|---|---|---|
+| Plain, 24-64-64-16 | 1.2% | – | – |
+| Plain, 24-64-64-64-16 | 0.9% | – | – |
+| Plain, `b` = 0 first | 1.5% | – | – |
+| Multiplier alone | 1.6% | 0 of 8 | – |
+| Multiplier alone, `b` = 0 first | 23.2% | 0 of 8 | – |
+| Both, joined | 0.7% | 0 of 8 | 0 of 8 |
+| Both, joined, `b` = 0 first | 1.0% | 0 of 8 | 0 of 8 |
+| Both, not joined, `b` = 0 first | 0.9% | 0 of 8 | 0 of 8 |
+| Both, joined, one more layer after the adder, `b` = 0 first | 1.1% | 0 of 8 | 0 of 8 |
+| Both, joined, one more layer in front of the multiplier, `b` = 0 first | 1.1% | 0 of 8 | 0 of 8 |
+| Both, joined, the adder starts at zero | 0.7% | 0 of 8 | 0 of 8 |
+| Both, joined, the adder starts at zero, `b` = 0 first | 26.8% | 1 of 8 | 0 of 8 |
+| The same, the adder as the only route to the answer (24-64-32-16) | 0.8% | 0 of 8 | 0 of 8 |
+
+- No setup learned the task. Two calculators with nothing taught end where the plain network is.
+- **The multiplier alone is found and then lost.** With `b` = 0 first it was right at step 200,000 in 8 of 8 runs. After `b` joined it came apart: at the end its output is `a·x` on 27.9% of the sample (0.0% to 60.0% over the runs).
+- **Behind an adder with random weights it is not found at all.** In the five rows with both calculators and no zero start, its output was `a·x` on at most 0.3% of the sample at step 200,000, as a mean over the runs.
+- **Behind an adder that starts as a pass-through it is found in half the runs.** In the row with 26.8% the multiplier was right at step 200,000 in 4 of 8 runs. At the end it still is in 1, and the adder is right in none.
+- That one run has 97.4% of whole answers right, while the adder's output is the answer on 0.4% of the sample. Bit 11 of the adder's second operand is 1 on 97.4% of the examples, a bit that `b` never has. So the adder adds something else, and the answer layer reads its output in another way. Not looked into further.
+
+**With teaching.** The `helper` rule aims a calculator's input neurons at its true inputs. Where a number of steps is given, the helper runs for that many steps and the flip rule goes on alone after it. Joined unless the row says otherwise. The four rows with `oracle` or with the helper for the whole run have no starting wiring at all.
+
+| Setup | Whole answers right | Runs with 99.9% or more | Multiplier right | Adder right |
+|---|---|---|---|---|
+| `oracle`: both calculators are fed their true inputs | 100.0% | 8 of 8 | 8 of 8 | 8 of 8 |
+| `helper` for the whole run | 100.0% | 8 of 8 | 8 of 8 | 8 of 8 |
+| Helper for both, 300,000 steps | 100.0% | 8 of 8 | 8 of 8 | 8 of 8 |
+| Helper for both, 50,000 steps | 100.0% | 8 of 8 | 8 of 8 | 8 of 8 |
+| Helper for both, 300,000 steps, not joined | 100.0% | 8 of 8 | 8 of 8 | 8 of 8 |
+| Helper for the adder only, 300,000 steps | 100.0% | 8 of 8 | 8 of 8 | 8 of 8 |
+| Helper for the adder only, 50,000 steps | 100.0% | 8 of 8 | 8 of 8 | 8 of 8 |
+| Helper for the adder only, 20,000 steps | 100.0% | 8 of 8 | 8 of 8 | 8 of 8 |
+| Helper for the adder only, 5,000 steps | 68.2% | 0 of 8 | 1 of 8 | 0 of 8 |
+| Helper for the adder only, 300,000 steps, not joined | 13.4% | 1 of 8 | 1 of 8 | 1 of 8 |
+| Helper for the adder only, 300,000 steps, `b` = 0 first | 25.5% | 1 of 8 | 1 of 8 | 1 of 8 |
+| Helper for the multiplier only, 300,000 steps | 99.4% | 4 of 8 | 8 of 8 | 4 of 8 |
+| The same, the adder starts at zero | 99.4% | 6 of 8 | 8 of 8 | 6 of 8 |
+| Multiplier alone, `oracle` | 95.2% | 0 of 8 | 8 of 8 | – |
+| Multiplier alone, `helper` for the whole run | 95.5% | 0 of 8 | 8 of 8 | – |
+| Multiplier alone, helper for 300,000 steps | 9.6% | 0 of 8 | 0 of 8 | – |
+
+- **A taught chain is kept.** After a helper phase for both calculators, the flip rule held both for the rest of the run in 24 of 24 runs.
+- **Teaching the adder alone is enough, for 20,000 steps.** In those rows nothing aims the multiplier's inputs at `a` and `x`. The helper does aim the adder's first operand at the product, and through the wiring that is a target for the multiplier's output.
+- **The multiplier is found during that phase, not after it.** The eight runs of the 50,000-step row were repeated with a measurement every 25,000 steps: both calculators were right at step 25,000 in 8 of 8.
+- **It needs the wiring between the two**, where the helper for both did not: 1 of 8 without it.
+- **It does not go together with `b` = 0 first:** 1 of 8. While `b` is 0, the helper aims the adder's second operand at 0, and the phase ends with the helper.
+- **Teaching the multiplier alone gives nearly the same answers, in more than one way.** In all 16 runs of the two rows the multiplier stayed right and whole answers ended at 95.5% or more.
+  - In 10 of them the adder's output is the answer itself. In 3 of those 10 the adder is fed other operands than `a·x` and `b`, with the same sum: its input bits agree with the true ones on 95% to 98%.
+  - In the other 6 the adder's output is the answer on 29% to 89% of the sample, and whole answers are right on 95.5% to 99.85%. So the layer after the adder corrects it.
+  - What the adder is at step 200,000, still inside the helper phase, it stays: the counts of right adders at that step are the same 4 and 6.
+- **A taught multiplier alone is not kept.** Its output was `a·x` on 12.9% of the sample at the end, and right in none of 8 runs. With the adder behind it, it stayed right in 40 of 40 runs: the three rows with a helper for both and the two with a helper for the multiplier only.
+- **The multiplier alone cannot do the task even with its true inputs:** 95.2%, and no run above 98.1%. The ordinary layer after it has to add `b` to the product.
+
+**The parts alone.** One operation, still with 24 input bits: `a + b` with `x` always 1, or `a·x` with `b` always 0. "Calculator right" compares its output with the answer of that part.
+
+| Task | Setup | Whole answers right | Runs with 99.9% or more | Calculator right |
+|---|---|---|---|---|
+| `a + b` | Plain, 24-64-64-16 | 100.0% | 8 of 8 | – |
+| `a + b` | Adder in the second layer, beside 32 ordinary neurons | 96.0% | 3 of 8 | 0 of 8 |
+| `a + b` | Adder as the only route to the answer (24-64-32-16) | 74.1% | 0 of 8 | 0 of 8 |
+| `a + b` | Adder in the second layer, `helper` for the whole run | 100.0% | 8 of 8 | 8 of 8 |
+| `a·x` | Plain, 24-64-64-16 | 6.3% | 0 of 8 | – |
+| `a·x` | Multiplier as the only route to the answer (24-64-16-16) | 75.1% | 6 of 8 | 6 of 8 |
+
+- **The flip rule does not find the adder.** Its output is the sum on at most 0.1% of the sample in each of the 16 runs.
+- As the only route it is still used: whole answers reach 47.9% to 99.2%. The network feeds the adder something else and the answer layer reads the output in its own way.
+- Beside ordinary neurons the adder makes things worse than no calculator: 96.0% against 100.0%.
+- The multiplier in the same place is found in 6 of 8 runs, as in part 3 (7 of 8 there).
 
 ## What the runs say
 
@@ -403,16 +524,36 @@ From part 8. The measurements are in the tables there; the explanations are Clau
 - **The real loss change decides too early.** At the start the operands are noise, and no command is better than another. The command settles on whichever looks slightly better, the operands then adapt to that command, and `×` never gets a turn. `×` only pays once the operands are `a` and `b`, and the operands only become `a` and `b` under `×`.
 - **Nothing ties the command to the operator.** In no run from the start did the command come to depend on the operator. It did hold a dependence it was taught.
 
+### Two calculators in a row
+
+From part 9. The counts are in the tables there; the explanations are Claude's reading and were not tested further.
+
+- **Slopes do pass through two calculators.** The flip rule at the adder gives slopes for its first operand, the weights carry them to the multiplier's output, and the flip rule at the multiplier turns them into slopes for its inputs. That path found the multiplier in 4 of 8 runs behind a pass-through adder, and held it in 40 of 40 runs once it was taught.
+- **The adder is the weak part, not the chain.** The flip rule did not find an adder even alone on `a + b`. Three things differ from the multiplier, and which of them matters was not tested:
+  - The sum can be learned around the adder. A plain network gets `a + b` right, so little is left to push the adder's inputs. Nothing learns `a·x` around a multiplier.
+  - A wrongly fed adder is still useful. Its output is a simple function of whatever goes in, and the runs with the adder as the only route show the network using it that way. A wrongly fed multiplier gives something close to noise.
+  - Many pairs of operands have the same sum. Runs with a right adder fed it other pairs than `a·x` and `b`.
+- **A calculator is kept only while the rest gets the answer fully right.** This fits "Direction and strength" above: the estimate keeps flipping bits as long as anything is wrong. Behind the multiplier alone the ordinary layer reaches about 95%, something is always wrong, and the multiplier is lost. With the adder the answer is right and both stay.
+- **So the second calculator does two things here:** the adding, and keeping the first calculator in place.
+- **An order of the examples was not enough.** `b` = 0 first finds the multiplier, and it is lost when `b` joins: by then nothing adds `b` well enough for the answer to be right.
+
 ### What has to be given
 
 - **The starting wiring.** Without it, nothing ties the calculator's output to the answer. The network then uses the output as odd features, and the slopes it sends back lead nowhere near `a` and `b`.
 - **Multiplication first.** It is a schedule of the examples, not a helper loss: nothing tells the network what to feed the calculator.
 - Both are less than the helper loss of the dropped `CHAT.md` idea, but they are more than "by itself".
 - **For the commands, more.** The only runs with working commands had a helper loss for the first 300,000 steps, which is what the idea set out to avoid. A starting command without it gives that one command for everything.
+- **For two calculators in a row, a short helper phase for the last one.** 20,000 steps aimed at the adder's inputs, with both starting wirings, gave a working chain in 8 of 8 runs. 5,000 steps did not, and neither did any setup without a helper.
 
 ## Not tested
 
-- More than one calculator, or one on every layer.
+- The zeros of a polynomial, which the user suggested. The first degree, `a·x = b`, needs a division.
+- Three or more calculators, two of the same kind, or one on every layer.
+- Two calculators that each have commands.
+- The other order, `(a + b)·x`, where the adder comes first.
+- Why the flip rule finds a multiplier and not an adder. An adder with operands of 8 bits, or one whose operands cannot both carry the same number, was not tried.
+- A helper phase for the adder between 5,000 and 20,000 steps.
+- What the answer layer does in the runs where the answers are right and the adder's output is not.
 - Testing all seven other commands in the backward pass, in place of the three that are one bit flip away.
 - Other command codes. Which commands are one flip apart was not varied.
 - A helper phase shorter than 300,000 steps, or a helper for the command neurons only.

@@ -6,6 +6,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <vector>
 
@@ -55,7 +56,7 @@ private:
                                 std::span<Scalar> input_slopes) const;
 
   Calculator _calculator;
-  MultiplierCircuit _circuit;
+  std::optional<MultiplierCircuit> _circuit;
   std::vector<Scalar> _low_half_cost;
   std::vector<Scalar> _high_half_cost;
   std::vector<Scalar> _estimated_loss_changes;

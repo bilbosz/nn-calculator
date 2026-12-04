@@ -8,6 +8,7 @@
 #include <random>
 #include <span>
 #include <utility>
+#include <vector>
 
 namespace experiment {
 
@@ -24,20 +25,21 @@ static Scalar steepness(Scalar neuron) {
 }
 
 Network Network::create(std::span<const std::size_t> neuron_counts,
-                        std::optional<CalculatorPlacement> calculator,
+                        std::vector<CalculatorPlacement> calculators,
                         std::uint32_t seed) {
   auto network = Network{};
-  network.calculator = calculator;
+  network.calculators = std::move(calculators);
 
   auto rng = std::mt19937(seed);
   auto weight = std::uniform_real_distribution<Scalar>(WEIGHT_LOW, WEIGHT_HIGH);
   for (auto index = 0uz; index + 1 < neuron_counts.size(); ++index) {
     auto layer = DenseLayer{};
     layer.sender_count = neuron_counts[index];
-    if (calculator && index == calculator->layer + 1) {
-      layer.sender_count += calculator->calculator.output_bits();
-      if (!calculator->inputs_visible) {
-        layer.sender_count -= calculator->calculator.input_bits();
+    if (const auto which = network.calculator_read_by(index)) {
+      const auto &placement = network.calculators[*which];
+      layer.sender_count += placement.calculator.output_bits();
+      if (!placement.inputs_visible) {
+        layer.sender_count -= placement.calculator.input_bits();
       }
     }
     layer.receiver_count = neuron_counts[index + 1];
@@ -51,24 +53,71 @@ Network Network::create(std::span<const std::size_t> neuron_counts,
   return network;
 }
 
+static void wire(DenseLayer &layer, std::size_t first_sender,
+                 std::size_t first_receiver, std::size_t count, Scalar weight) {
+  for (auto bit = 0uz; bit < count; ++bit) {
+    const auto receiver = first_receiver + bit;
+    layer.weights[receiver * layer.sender_count + first_sender + bit] = weight;
+    layer.biases[receiver] = -0.5f * weight;
+  }
+}
+
 void Network::wire_calculator_to_answer(Scalar weight) {
-  auto first_carrier = output_position_for_next_layer();
-  for (auto index = calculator->layer + 1; index < layers.size(); ++index) {
-    auto &layer = layers[index];
-    for (auto bit = 0uz; bit < calculator->calculator.output_bits(); ++bit) {
-      layer.weights[bit * layer.sender_count + first_carrier + bit] = weight;
-      layer.biases[bit] = -0.5f * weight;
-    }
+  const auto which = calculators.size() - 1;
+  const auto &placement = calculators[which];
+  auto first_carrier = output_position_for_next_layer(which);
+  for (auto index = placement.layer + 1; index < layers.size(); ++index) {
+    wire(layers[index], first_carrier, 0, placement.calculator.output_bits(),
+         weight);
     first_carrier = 0;
   }
 }
 
+void Network::wire_calculators_together(Scalar weight) {
+  for (auto which = 0uz; which + 1 < calculators.size(); ++which) {
+    const auto &placement = calculators[which];
+    const auto &next = calculators[which + 1];
+    auto first_carrier = output_position_for_next_layer(which);
+    for (auto index = placement.layer + 1; index <= next.layer; ++index) {
+      const auto first_receiver =
+          index == next.layer ? ordinary_count_beside_calculator(which + 1) : 0;
+      wire(layers[index], first_carrier, first_receiver,
+           placement.calculator.output_bits(), weight);
+      first_carrier = 0;
+    }
+  }
+}
+
 void Network::start_at_command(Command command, Scalar bias) {
-  auto &layer = layers[calculator->layer];
-  const auto first_command_neuron = layer.receiver_count - COMMAND_BITS;
-  for (auto bit = 0uz; bit < COMMAND_BITS; ++bit) {
-    const auto is_one = ((std::to_underlying(command) >> bit) & 1u) != 0;
-    layer.biases[first_command_neuron + bit] = is_one ? bias : -bias;
+  for (const auto &placement : calculators) {
+    if (!placement.calculator.has_commands()) {
+      continue;
+    }
+    auto &layer = layers[placement.layer];
+    const auto first_command_neuron = layer.receiver_count - COMMAND_BITS;
+    for (auto bit = 0uz; bit < COMMAND_BITS; ++bit) {
+      const auto is_one = ((std::to_underlying(command) >> bit) & 1u) != 0;
+      layer.biases[first_command_neuron + bit] = is_one ? bias : -bias;
+    }
+  }
+}
+
+void Network::start_adders_at_zero(Scalar bias) {
+  for (auto which = 0uz; which < calculators.size(); ++which) {
+    const auto &calculator = calculators[which].calculator;
+    if (calculator.kind != CalculatorKind::ADDER) {
+      continue;
+    }
+    auto &layer = layers[calculators[which].layer];
+    const auto first_neuron =
+        ordinary_count_beside_calculator(which) + calculator.operand_bits;
+    for (auto bit = 0uz; bit < calculator.operand_bits; ++bit) {
+      const auto receiver = first_neuron + bit;
+      std::ranges::fill_n(&layer.weights[receiver * layer.sender_count],
+                          static_cast<std::ptrdiff_t>(layer.sender_count),
+                          0.0f);
+      layer.biases[receiver] = -bias;
+    }
   }
 }
 
@@ -79,15 +128,15 @@ Pass::Pass(const Network &network) {
     neurons.emplace_back(layer.receiver_count);
     slopes.emplace_back(layer.receiver_count);
   }
-  if (network.calculator) {
-    const auto count =
-        network.layers[network.calculator->layer + 1].sender_count;
-    seen_by_next_layer.resize(count);
-    slopes_from_next_layer.resize(count);
-    trial_seen_by_next_layer.resize(count);
-    trial_neurons = neurons;
-    measured_loss_changes.resize(network.calculator->calculator.input_bits());
-    command_rule_slopes.resize(network.calculator->calculator.input_bits());
+  trial_neurons = neurons;
+  for (const auto &placement : network.calculators) {
+    auto &state = calculators.emplace_back();
+    const auto count = network.layers[placement.layer + 1].sender_count;
+    state.seen_by_next_layer.resize(count);
+    state.slopes_from_next_layer.resize(count);
+    state.trial_seen_by_next_layer.resize(count);
+    state.measured_loss_changes.resize(placement.calculator.input_bits());
+    state.command_rule_slopes.resize(placement.calculator.input_bits());
   }
 }
 
@@ -103,8 +152,14 @@ static void run_layer(const DenseLayer &layer, std::span<const Scalar> senders,
   }
 }
 
-static Bits true_inputs(const Calculator &calculator, const Example &example) {
-  if (!calculator.has_commands) {
+Bits true_inputs(const Task &task, const Calculator &calculator,
+                 const Example &example) {
+  if (task.kind == TaskKind::LINEAR) {
+    return calculator.kind == CalculatorKind::ADDER
+               ? calculator.pack(example.a * example.x, example.b)
+               : calculator.pack(example.a, example.x);
+  }
+  if (!calculator.has_commands()) {
     return calculator.pack(example.a, example.b);
   }
   switch (example.op) {
@@ -131,16 +186,20 @@ static void show_calculator_output(const Calculator &calculator, Bits inputs,
   }
 }
 
-static void run_calculator(const Network &network, const Example &example,
-                           CalculatorInput calculator_input, Pass &pass) {
-  const auto &calculator = network.calculator->calculator;
-  const auto ordinary_count = network.ordinary_count_beside_calculator();
+static void run_calculator(const Network &network, const Task &task,
+                           const Example &example,
+                           CalculatorInput calculator_input, std::size_t which,
+                           Pass &pass) {
+  const auto &placement = network.calculators[which];
+  const auto &calculator = placement.calculator;
+  const auto ordinary_count = network.ordinary_count_beside_calculator(which);
   const auto neurons =
-      std::span<const Scalar>(pass.neurons[network.calculator->layer + 1]);
+      std::span<const Scalar>(pass.neurons[placement.layer + 1]);
+  auto &state = pass.calculators[which];
 
-  pass.calculator_inputs = 0;
+  state.inputs = 0;
   if (calculator_input.true_operands) {
-    pass.calculator_inputs = true_inputs(calculator, example);
+    state.inputs = true_inputs(task, calculator, example);
   } else {
     auto chance = std::uniform_real_distribution<Scalar>(0.0f, 1.0f);
     for (auto index = 0uz; index < calculator.input_bits(); ++index) {
@@ -148,19 +207,19 @@ static void run_calculator(const Network &network, const Example &example,
                                  ? chance(*calculator_input.sampling_rng)
                                  : NEURON_THRESHOLD;
       if (neurons[ordinary_count + index] >= threshold) {
-        pass.calculator_inputs |= Bits{1} << index;
+        state.inputs |= Bits{1} << index;
       }
     }
   }
-  pass.calculator_output = calculator.run(pass.calculator_inputs);
-  pass.neurons_passed = !calculator_input.true_operands &&
-                        calculator.passes_neurons(pass.calculator_inputs);
+  state.output = calculator.run(state.inputs);
+  state.neurons_passed = !calculator_input.true_operands &&
+                         calculator.passes_neurons(state.inputs);
 
-  const auto output_position = network.output_position_for_next_layer();
-  const auto seen = std::span<Scalar>(pass.seen_by_next_layer);
+  const auto output_position = network.output_position_for_next_layer(which);
+  const auto seen = std::span<Scalar>(state.seen_by_next_layer);
   std::ranges::copy(neurons.first(output_position), seen.begin());
-  show_calculator_output(calculator, pass.calculator_inputs,
-                         pass.neurons_passed, neurons.subspan(ordinary_count),
+  show_calculator_output(calculator, state.inputs, state.neurons_passed,
+                         neurons.subspan(ordinary_count),
                          seen.subspan(output_position));
 }
 
@@ -173,13 +232,13 @@ void forward_pass(const Network &network, const Task &task,
   }
 
   for (auto index = 0uz; index < network.layers.size(); ++index) {
-    const auto reads_calculator =
-        index > 0 && network.has_calculator_after(index - 1);
+    const auto read = network.calculator_read_by(index);
     run_layer(network.layers[index],
-              reads_calculator ? pass.seen_by_next_layer : pass.neurons[index],
+              read ? pass.calculators[*read].seen_by_next_layer
+                   : pass.neurons[index],
               pass.neurons[index + 1]);
-    if (network.has_calculator_after(index)) {
-      run_calculator(network, example, calculator_input, pass);
+    if (const auto which = network.calculator_after(index)) {
+      run_calculator(network, task, example, calculator_input, *which, pass);
     }
   }
 }
@@ -194,20 +253,22 @@ static Scalar loss_of(std::span<const Scalar> answer_neurons, Bits target) {
 }
 
 static Scalar loss_with_inputs(const Network &network, Bits inputs, Bits target,
-                               Pass &pass) {
-  const auto &calculator = network.calculator->calculator;
+                               std::size_t which, Pass &pass) {
+  const auto &placement = network.calculators[which];
+  const auto &calculator = placement.calculator;
+  auto &state = pass.calculators[which];
   const auto neurons =
-      std::span<const Scalar>(pass.neurons[network.calculator->layer + 1]);
+      std::span<const Scalar>(pass.neurons[placement.layer + 1]);
   show_calculator_output(
       calculator, inputs, calculator.passes_neurons(inputs),
-      neurons.subspan(network.ordinary_count_beside_calculator()),
-      std::span<Scalar>(pass.trial_seen_by_next_layer)
-          .subspan(network.output_position_for_next_layer()));
-  for (auto index = network.calculator->layer + 1;
-       index < network.layers.size(); ++index) {
-    const auto reads_calculator = index == network.calculator->layer + 1;
+      neurons.subspan(network.ordinary_count_beside_calculator(which)),
+      std::span<Scalar>(state.trial_seen_by_next_layer)
+          .subspan(network.output_position_for_next_layer(which)));
+  for (auto index = placement.layer + 1; index < network.layers.size();
+       ++index) {
+    const auto reads_calculator = index == placement.layer + 1;
     run_layer(network.layers[index],
-              reads_calculator ? pass.trial_seen_by_next_layer
+              reads_calculator ? state.trial_seen_by_next_layer
                                : pass.trial_neurons[index],
               pass.trial_neurons[index + 1]);
   }
@@ -215,21 +276,23 @@ static Scalar loss_with_inputs(const Network &network, Bits inputs, Bits target,
 }
 
 static void measure_loss_changes(const Network &network, Bits target,
-                                 std::size_t first_input, Pass &pass) {
-  const auto &calculator = network.calculator->calculator;
+                                 std::size_t first_input, std::size_t which,
+                                 Pass &pass) {
+  const auto &calculator = network.calculators[which].calculator;
+  auto &state = pass.calculators[which];
   const auto loss = loss_of(pass.neurons.back(), target);
-  std::ranges::copy(pass.seen_by_next_layer,
-                    pass.trial_seen_by_next_layer.begin());
+  std::ranges::copy(state.seen_by_next_layer,
+                    state.trial_seen_by_next_layer.begin());
   for (auto index = first_input; index < calculator.input_bits(); ++index) {
-    const auto flipped = pass.calculator_inputs ^ (Bits{1} << index);
+    const auto flipped = state.inputs ^ (Bits{1} << index);
     const auto passes = calculator.passes_neurons(flipped);
     const auto shows_the_same =
-        passes == pass.neurons_passed &&
-        (passes || calculator.run(flipped) == pass.calculator_output);
-    pass.measured_loss_changes[index] =
+        passes == state.neurons_passed &&
+        (passes || calculator.run(flipped) == state.output);
+    state.measured_loss_changes[index] =
         shows_the_same
             ? 0.0f
-            : loss_with_inputs(network, flipped, target, pass) - loss;
+            : loss_with_inputs(network, flipped, target, which, pass) - loss;
   }
 }
 
@@ -256,48 +319,55 @@ static void learn_layer(DenseLayer &layer, std::span<const Scalar> senders,
 }
 
 static void pass_slopes_through_calculator(const Network &network,
+                                           const Task &task,
                                            const Example &example,
                                            const TrainingSettings &settings,
-                                           CalculatorRules &rules, Pass &pass) {
-  const auto &calculator = network.calculator->calculator;
-  const auto ordinary_count = network.ordinary_count_beside_calculator();
-  const auto layer = network.calculator->layer + 1;
+                                           CalculatorRules &rules,
+                                           std::size_t which, Pass &pass) {
+  const auto &placement = network.calculators[which];
+  const auto &calculator = placement.calculator;
+  auto &state = pass.calculators[which];
+  const auto ordinary_count = network.ordinary_count_beside_calculator(which);
+  const auto layer = placement.layer + 1;
   const auto neurons = std::span<const Scalar>(pass.neurons[layer]);
-  const auto seen_slopes = std::span<const Scalar>(pass.slopes_from_next_layer);
+  const auto seen_slopes =
+      std::span<const Scalar>(state.slopes_from_next_layer);
   const auto slopes = std::span<Scalar>(pass.slopes[layer]);
 
   std::ranges::copy(seen_slopes.first(ordinary_count), slopes.begin());
 
   const auto input_slopes = slopes.subspan(ordinary_count);
   const auto output_slopes =
-      seen_slopes.subspan(network.output_position_for_next_layer());
+      seen_slopes.subspan(network.output_position_for_next_layer(which));
   const auto step = CalculatorStep{
       .input_neurons = neurons.subspan(ordinary_count),
-      .inputs = pass.calculator_inputs,
-      .true_inputs = true_inputs(calculator, example),
+      .inputs = state.inputs,
+      .true_inputs = true_inputs(task, calculator, example),
       .output_slopes = output_slopes,
-      .measured_loss_changes = pass.measured_loss_changes,
+      .measured_loss_changes = state.measured_loss_changes,
   };
-  rules.slopes_of_inputs(settings.rule, step, input_slopes);
+  const auto is_left_alone =
+      settings.helper_only_for && *settings.helper_only_for != which;
+  const auto rule = is_left_alone ? settings.rule_beside_helper : settings.rule;
+  rules.slopes_of_inputs(rule, step, input_slopes);
   if (settings.command_rule != settings.rule) {
     rules.slopes_of_inputs(settings.command_rule, step,
-                           pass.command_rule_slopes);
-    for (auto index = calculator.output_bits(); index < input_slopes.size();
-         ++index) {
-      input_slopes[index] = pass.command_rule_slopes[index];
+                           state.command_rule_slopes);
+    for (auto index = calculator.command_position();
+         index < input_slopes.size(); ++index) {
+      input_slopes[index] = state.command_rule_slopes[index];
     }
   }
   for (auto index = 0uz; index < input_slopes.size(); ++index) {
     input_slopes[index] *= settings.calculator_scale;
-    if (index >= calculator.output_bits()) {
+    if (index >= calculator.command_position()) {
       input_slopes[index] *= settings.command_scale;
     }
-    if (network.calculator->inputs_visible &&
-        network.calculator->visible_inputs_learn) {
+    if (placement.inputs_visible && placement.visible_inputs_learn) {
       input_slopes[index] += seen_slopes[ordinary_count + index];
     }
   }
-  if (pass.neurons_passed && settings.rule != Rule::FROZEN) {
+  if (state.neurons_passed && rule != Rule::FROZEN) {
     for (auto index = 0uz; index < calculator.output_bits(); ++index) {
       input_slopes[index] += output_slopes[index];
     }
@@ -305,8 +375,8 @@ static void pass_slopes_through_calculator(const Network &network,
 }
 
 void backward_pass(Network &network, const Task &task, const Example &example,
-                   const TrainingSettings &settings, CalculatorRules &rules,
-                   Pass &pass) {
+                   const TrainingSettings &settings,
+                   std::span<CalculatorRules> rules, Pass &pass) {
   const auto target = task.true_result(example);
   for (auto index = 0uz; index < pass.neurons.back().size(); ++index) {
     pass.slopes.back()[index] =
@@ -315,30 +385,32 @@ void backward_pass(Network &network, const Task &task, const Example &example,
   const auto is_trial = [](Rule rule) {
     return rule == Rule::TRIAL_STRENGTH || rule == Rule::TRIAL_DIRECTION;
   };
-  if (network.calculator &&
+  if (!network.calculators.empty() &&
       (is_trial(settings.rule) || is_trial(settings.command_rule))) {
-    const auto first_input = is_trial(settings.rule)
-                                 ? 0uz
-                                 : network.calculator->calculator.output_bits();
-    measure_loss_changes(network, target, first_input, pass);
+    const auto which = network.calculators.size() - 1;
+    const auto first_input =
+        is_trial(settings.rule)
+            ? 0uz
+            : network.calculators[which].calculator.command_position();
+    measure_loss_changes(network, target, first_input, which, pass);
   }
 
   for (auto index = network.layers.size(); index-- > 0;) {
-    const auto reads_calculator =
-        index > 0 && network.has_calculator_after(index - 1);
+    const auto read = network.calculator_read_by(index);
     auto sender_slopes = std::span<Scalar>{};
-    if (reads_calculator) {
-      sender_slopes = pass.slopes_from_next_layer;
+    if (read) {
+      sender_slopes = pass.calculators[*read].slopes_from_next_layer;
     } else if (index > 0) {
       sender_slopes = pass.slopes[index];
     }
     learn_layer(network.layers[index],
-                reads_calculator ? pass.seen_by_next_layer
-                                 : pass.neurons[index],
+                read ? pass.calculators[*read].seen_by_next_layer
+                     : pass.neurons[index],
                 pass.neurons[index + 1], pass.slopes[index + 1], sender_slopes,
                 settings.learning_rate);
-    if (reads_calculator) {
-      pass_slopes_through_calculator(network, example, settings, rules, pass);
+    if (read) {
+      pass_slopes_through_calculator(network, task, example, settings,
+                                     rules[*read], *read, pass);
     }
   }
 }

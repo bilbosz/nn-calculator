@@ -2,7 +2,7 @@
 
 Notes on the secondary experiment: the idea, what Claude's reference runs showed, and what is still open.
 
-- **State:** a reference implementation exists in `experiment/`, written and run by Claude on 2026-12-04 at the user's request. The user has not built their own version.
+- **State:** a reference implementation exists in `experiment/`, written and run by Claude on 2026-12-04 at the user's request. The user has not built their own version. The calculator with eight commands (part 8) was added the same day.
 - **Kind of result:** measurements on one small task, with 3 to 16 random seeds per setup. They show what happened here, not a general law.
 - **Replaces:** the earlier idea in `CHAT.md` (a gate, four heads and a helper loss). The user dropped it as not interesting on 2026-12-03. That file is still in git history, last in commit `289d100`.
 
@@ -18,6 +18,7 @@ The user's, 2026-12-03.
 - **No gate, no helper loss:** the network uses the calculator by itself. Nothing tells it when to use it or what to put in.
 - **One operation:** the calculator only multiplies. Multiplication is the one operator the plain network cannot learn. (the user, 2026-12-04)
 - **Backward pass:** flip one calculator input bit, see which output bits change, and blame the input bit by that. It is done on the fly, during the backward pass. (the user, 2026-12-03 and 2026-12-04)
+- **More operations:** after the multiplier runs, the calculator got eight commands: `+`, `−`, `×`, `/`, `and`, `or`, `not` and `off`, picked by three more input neurons. The network's own input and output stay as they are. `off` replaced the `nand` of the first list. (the user, 2026-12-04)
 
 The forward pass is the easy part. The backward pass is the experiment: the calculator has no slope, so ordinary backpropagation stops at it.
 
@@ -39,6 +40,11 @@ The three conditions:
 3. **Multiplication is trained first**, for a short phase, before the other operators join. Without it 2 of 8 seeds worked, with it all 16.
 
 And one limit: with two ordinary layers in front of the calculator it never worked.
+
+With eight commands in place of the one multiplication (part 8), the network did not learn to pick a command by itself, in any setup tried.
+
+- It keeps the right commands once it has them. After 300,000 steps with a helper loss, it held them alone for 3.7 million more steps in 48 of 48 runs, with all four operators 100.0% right.
+- The three forms of `off` that were tried made no difference to either result.
 
 ## The reference implementation
 
@@ -80,6 +86,30 @@ Rules for comparison:
 | `frozen` | calculator present, its input neurons get no slope |
 | `oracle` | the calculator is fed the true `a` and `b` |
 | `helper` | the input neurons are aimed at the true `a` and `b`, which is a helper loss |
+
+### The calculator with commands
+
+An option, `--calculator commands`, added for part 8. The multiplier stays the default, so parts 1 to 7 run as before.
+
+| | |
+|---|---|
+| Calculator input | 19 neurons: the two operands, 8 bits each, and 3 command bits |
+| Calculator layer | 45 ordinary neurons and the 19 calculator input neurons |
+| Calculator output | 16 bits, as before |
+| Command codes | 0 `+`, 1 `−`, 2 `×`, 3 `/`, 4 `and`, 5 `or`, 6 `not`, 7 `off` |
+
+- `−` wraps around within 16 bits when the result is negative. `/` rounds down and gives 0 when dividing by 0. `not` flips the 8 bits of the first operand and ignores the second. These three details are Claude's choices.
+- A command bit is one more calculator input bit. A flip rule flips it like the others, and one flip changes the command to one of three others. From `×` those are `+`, `/` and `not`.
+
+`off` comes in three forms, chosen with `--off`. The user asked which works best: the input neurons treated as ordinary neurons with the ordinary rule, or `off` treated like any other command.
+
+| Form | The next layer sees | Slopes of the operand neurons while off |
+|---|---|---|
+| `zero` | sixteen zeros | none: no flip of an operand bit changes anything |
+| `bits` | the two operands as bits, passed through | from the flip rule, like any command |
+| `neurons` | the sixteen operand neurons as they are, not rounded | the ordinary slope from the next layer |
+
+Three more options act on the command neurons only: `--command-rule` gives them another rule than the operands, `--command-scale` multiplies their slopes, and `--start-command` sets a starting bias that makes them pick one command for every input.
 
 ### The starting wiring
 
@@ -239,6 +269,86 @@ The user's question of 2026-12-04: would it help to put the calculator's input n
 - Claude's reading: the two slopes pull the input neurons in different directions. The flip rule wants them to be the bits of `a` and `b`; the ordinary slope wants them to be whatever feature lowers the loss right now. This fits part 4, where making the calculator's slopes three times larger also failed.
 - Showing the inputs did not rescue any setup that failed before.
 
+### 8. A calculator with eight commands
+
+The task is unchanged: add, multiply, xor and copy. So `+` and `×` are the commands that give an answer directly, copy can be had as `a + 0` or `a or 0`, and no single command gives xor. Starting wiring 4 in every run, and `flip-strength` for the operands. "The calculator gives the answer" means its output is exactly the true answer of the example.
+
+**From the start, the flip rule for all 19 inputs.** One operator alone, with the calculator as the only route to the answer (18, 64, 19, 16), 8 seeds for each form of `off`. Whole answers right:
+
+| Operator trained | `zero` | `bits` | `neurons` | The calculator gives the answer |
+|---|---|---|---|---|
+| Multiply | 0.5% | 0.7% | 1.4% | never: 0 of 24 runs |
+| Add | 12.8% | 17.8% | 81.9% | on under 1% of the examples |
+| Xor | 7.1% | 5.8% | 10.3% | on about 1% |
+| Copy | 100.0% | 100.0% | 100.0% | always: 24 of 24 runs |
+
+- Copy works through the calculator, mostly with `or` (`a or 0`) and sometimes with `and`.
+- Multiply does not. The plain multiplier in the same setup was right in 7 of 8 runs (part 3).
+- Add with the `neurons` form is not the calculator's doing. The network picks `off` (the most picked command in 7 of 8 runs) and learns add in the passed-through neurons, as a plain network would. 3 of 8 runs reached 99.9%.
+
+All four operators, the calculator in the middle layer (18, 64, 64, 64, 16), 8 seeds each:
+
+| Setup | Calculator right, `zero` / `bits` / `neurons` | Multiply answers right |
+|---|---|---|
+| All four operators from the first step | 0 / 0 / 0 of 8 | 3.5% to 3.8% |
+| Multiplication first, 300,000 steps | 0 / 0 / 0 of 8 | 3.6% to 4.0% |
+| `oracle`: the calculator is fed the true inputs, no starting wiring | 3 / 3 / 3 of 3 | 100.0% |
+
+- Multiply ends where the plain network is (4.4%). As a mean over the runs, the calculator's output is the true answer on under 5% of the examples of any operator.
+- The `oracle` runs show the layers after the calculator are not the problem: add, multiply and copy are 100.0% right there.
+- One oddity in the `oracle` runs: with the `bits` and `neurons` forms xor stayed at 10.0% in 3 of 3 runs, where the `zero` form gave 100.0%. The numbers fit an answer of `a or b` in place of `a xor b`. Not looked into.
+
+**What the command neurons do.** Multiplication only, the calculator as the only route, 8 seeds. The operands keep `flip-strength`; only the treatment of the three command neurons changes. Runs with the calculator right:
+
+| Command neurons | `zero` | `bits` | `neurons` |
+|---|---|---|---|
+| Flip rule, as above | 0 | 0 | 0 |
+| Flip rule, slopes ten times smaller | 0 | 0 | 0 |
+| Flip rule, input bits drawn at random by neuron value | 0 | 0 | 0 |
+| Flip rule, started on `×` | 0 | 0 | 0 |
+| Flip rule, started on `×`, ten times smaller | 0 | 0 | 0 |
+| No slope at all, started on `×` | 5 | 5 | 5 |
+| Real loss change (`trial-strength`) | 0 | 1 | 0 |
+| Real loss change, ten times smaller | 0 | 0 | 0 |
+| Real loss change, started on `×` | 5 | 5 | 5 |
+| Real loss change, started on `×`, ten times smaller | 7 | 7 | 7 |
+| Real loss change, direction only, started on `×`, ten times smaller | 8 | 3 | 6 |
+| Real loss change, started on `+`, ten times smaller | 0 | 0 | 0 |
+| Real loss change, started on `off`, ten times smaller | 0 | 0 | 0 |
+
+- **With the flip rule the command never settles.** In rows 1, 2, 4 and 5 a single command was picked for 99% or more of the inputs in 1 of 96 runs. In the others the command changes from input to input, and the operand bits match `a` and `b` on about half the bits, which is chance. The runs started on `×` end on other commands, mostly `off` and `or`.
+- **With the real loss change it always settles, on any command.** All 144 runs of the six rows that use it with direction and strength ended with one command for every input. Without a starting command the 24 runs landed on `off` 13 times, `and` 7, `or` 2, `/` once and `×` once. The run that landed on `×` is the one run that learned to multiply.
+- **Started on `×` and left there, it is the multiplier of part 3 again.** The command does not move in the runs that work. That is a given answer, not a found one.
+
+**All four operators, with the real loss change for the command neurons.** Middle layer, 8 seeds for each form of `off`:
+
+| Setup | Calculator right | Commands picked at the end |
+|---|---|---|
+| Multiplication first | 0 / 0 / 0 of 8 | one command for every operator in 24 of 24 runs: `and`, `/`, `or`, `+`, `not` or `off` |
+| Started on `×`, ten times smaller, multiplication first | 5 / 5 / 5 of 8 | `×` for every operator, in every run |
+| Started on `off`, ten times smaller | 0 / 0 / 0 of 8 | `off` for every operator, in every run |
+
+- The command never came to depend on the operator. Each run ends with one command for everything.
+- The middle row is the multiplier of part 6 again, where 15 of 16 runs were right.
+- In the middle row the three forms of `off` give the same numbers to the last digit, because `off` is never picked.
+
+**Keeping the commands.** The `helper` rule for the first 300,000 steps aims the 19 input neurons at the true inputs: `a`, `b`, `+` for add; `a`, `b`, `×` for multiply; `a`, 0, `+` for copy; `a`, `b`, `off` for xor. Then training goes on alone for 3.7 million steps. 8 seeds for each form of `off`:
+
+| Rule after the helper phase | Calculator right | All four operators 99.9% right or more |
+|---|---|---|
+| `flip-strength` for all 19 inputs | 8 / 8 / 8 of 8 | 8 / 8 / 8 of 8 |
+| `flip-strength` for the operands, real loss change for the command | 8 / 8 / 8 of 8 | 8 / 8 / 8 of 8 |
+
+- Every operator is 100.0% right in all 48 runs. `+` is still picked for add and copy and `×` for multiply, in every run.
+- With the flip rule and the `zero` form, xor moved off the `off` it was taught: `or` is the most picked command for xor in 6 of 8 runs. With the other two forms, and with the real loss change, xor stays on `off`.
+- This is part 2 again, on a larger calculator: the rule keeps what it has, and does not find it.
+
+**Which form of `off` works best.** None of them makes the network use the calculator, and all of them keep a taught one. The differences seen:
+
+- **`neurons`** is the only form the network uses as a switch. In the first four-operator table, in the runs with multiplication first, `off` is the most picked command for every operator in nearly every run (31 of 32 pairs of run and operator), and the passed-through neurons then do ordinary work. That is why add alone reaches 81.9% there.
+- **`zero`** gives the next layer nothing. The picks stay a mix of `or`, `and`, `not` and `off`.
+- **`bits`** showed no advantage over `zero`.
+
 ## What the runs say
 
 ### Direction and strength
@@ -284,16 +394,30 @@ Measured in the 16 middle-layer runs of part 6, on add, xor and copy examples.
 - So the network does not switch the calculator off for the other operators, and it does not go on multiplying `a` by `b` either. It feeds the calculator something else there.
 - What that is, and whether the later layers use it or overrule it, was not looked at.
 
+### Choosing a command
+
+From part 8. The measurements are in the tables there; the explanations are Claude's reading and were not tested further.
+
+- **The one-sided estimate does not suit a command bit.** Flipping an operand bit changes a few output bits. Flipping a command bit swaps the whole result, about half of the 16 bits. The estimate counts every wrong bit that would be fixed in full, and a bit that is already right has a slope near zero, so breaking it costs almost nothing. Whenever the answer is wrong, another command looks better than the current one, whichever it is. That fits the command never settling under the flip rule, and settling in every run under the real loss change.
+- **The same property helped the operands.** In "Direction and strength" above, the estimate's restlessness is what lets it find `a` and `b`. For a command it only keeps the operands from learning, because they learn against a command that changes under them.
+- **The real loss change decides too early.** At the start the operands are noise, and no command is better than another. The command settles on whichever looks slightly better, the operands then adapt to that command, and `×` never gets a turn. `×` only pays once the operands are `a` and `b`, and the operands only become `a` and `b` under `×`.
+- **Nothing ties the command to the operator.** In no run from the start did the command come to depend on the operator. It did hold a dependence it was taught.
+
 ### What has to be given
 
 - **The starting wiring.** Without it, nothing ties the calculator's output to the answer. The network then uses the output as odd features, and the slopes it sends back lead nowhere near `a` and `b`.
 - **Multiplication first.** It is a schedule of the examples, not a helper loss: nothing tells the network what to feed the calculator.
 - Both are less than the helper loss of the dropped `CHAT.md` idea, but they are more than "by itself".
+- **For the commands, more.** The only runs with working commands had a helper loss for the first 300,000 steps, which is what the idea set out to avoid. A starting command without it gives that one command for everything.
 
 ## Not tested
 
 - More than one calculator, or one on every layer.
-- Operations other than multiplication.
+- Testing all seven other commands in the backward pass, in place of the three that are one bit flip away.
+- Other command codes. Which commands are one flip apart was not varied.
+- A helper phase shorter than 300,000 steps, or a helper for the command neurons only.
+- A task that needs the other commands. `−`, `/`, `and` and `not` are never the right answer to add, multiply, xor or copy.
+- Why the `oracle` runs with passed-through operands give `a or b` for xor.
 - Flipping two bits together, to leave the dead spot.
 - Gates fed with values that are not bits.
 - Other learning rates, layer widths or activation functions.

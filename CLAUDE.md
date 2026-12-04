@@ -27,7 +27,7 @@ Everything here was written at the user's explicit request. The rest of the sour
 | 2026-11-25 | The compiler flags in `CMakeLists.txt` |
 | 2026-11-26 | The DebugAsan build type (the names and the split are the user's) |
 | 2026-11-26 | The `<Space>mr` / `<Space>mb` / `<Space>md` keys in `cmake.lua` |
-| 2026-12-04 | Everything under `experiment/`: the calculator experiment, as a reference the user asked for |
+| 2026-12-04 | Everything under `experiment/`: the calculator experiment, as a reference the user asked for, and its calculator with eight commands |
 
 ## The task
 
@@ -54,6 +54,7 @@ The user opened the discussion on 2026-12-03. On 2026-12-04 the user asked Claud
 - **`experiment/`** is that reference: its own program and build, written and run by Claude. It shares no code with `src/`.
 - **`EXPERIMENT.md`** holds the idea, the results, what was not tested and the earlier discussion. Read it before continuing, and keep it current.
 - **The result in one line:** the calculator is learned and used (multiply from 4% to 99% of answers right) with the flip rule that keeps direction and strength, a starting wiring from the calculator's output to the answer, and multiplication trained first. Every direction-only rule failed.
+- **Eight commands** (`+ − × / and or not off`, the user, 2026-12-04; `off` replaced `nand`): the network did not learn to pick a command by itself, and kept the right commands after a helper phase. The three forms of `off` made no difference. Part 8 of `EXPERIMENT.md`.
 - **Section 9 of `TODO.md`** lists what the runs answered and what is open.
 - **Numbers in `EXPERIMENT.md` come from runs.** When adding a claim, measure it first, or mark it as Claude's reading.
 - **The earlier idea is dropped:** a calculator behind a learned gate, with four heads and a helper loss, described in `CHAT.md`. The user called it not interesting and had the file removed (2026-12-03). Do not bring it back.

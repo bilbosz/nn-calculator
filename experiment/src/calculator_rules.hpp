@@ -4,6 +4,7 @@
 #include "multiplier_circuit.hpp"
 #include "task.hpp"
 
+#include <cstddef>
 #include <cstdint>
 #include <span>
 #include <vector>
@@ -25,31 +26,33 @@ enum class Rule : std::uint8_t {
 };
 
 struct CalculatorStep {
-  std::span<const Scalar> operand_neurons;
-  Bits operand_bits = 0;
-  Bits true_operand_bits = 0;
-  std::span<const Scalar> product_slopes;
+  std::span<const Scalar> input_neurons;
+  Bits inputs = 0;
+  Bits true_inputs = 0;
+  std::span<const Scalar> output_slopes;
   std::span<const Scalar> measured_loss_changes;
 };
 
-class OperandRules {
+class CalculatorRules {
 public:
-  explicit OperandRules(Calculator calculator);
+  explicit CalculatorRules(Calculator calculator);
 
-  void slopes_of_operands(Rule rule, const CalculatorStep &step,
-                          std::span<Scalar> operand_slopes);
+  void slopes_of_inputs(Rule rule, const CalculatorStep &step,
+                        std::span<Scalar> input_slopes);
 
   Scalar loss_change_when_flipped(const CalculatorStep &step,
-                                  std::size_t operand_index) const;
+                                  std::size_t input_index) const;
   Bits best_combination(const CalculatorStep &step, bool use_strength);
 
 private:
+  Scalar shown_output(const CalculatorStep &step, Bits inputs,
+                      std::size_t output_index) const;
   void aim_at(const CalculatorStep &step, Bits target_bits,
-              std::span<Scalar> operand_slopes) const;
+              std::span<Scalar> input_slopes) const;
   void slopes_from_loss_changes(const CalculatorStep &step,
                                 std::span<const Scalar> loss_changes,
                                 bool use_strength,
-                                std::span<Scalar> operand_slopes) const;
+                                std::span<Scalar> input_slopes) const;
 
   Calculator _calculator;
   MultiplierCircuit _circuit;

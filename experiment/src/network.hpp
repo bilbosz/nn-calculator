@@ -1,7 +1,7 @@
 #pragma once
 
 #include "calculator.hpp"
-#include "operand_rules.hpp"
+#include "calculator_rules.hpp"
 #include "task.hpp"
 
 #include <cstddef>
@@ -39,11 +39,12 @@ struct Network {
     return calculator && calculator->layer == layer;
   }
   void wire_calculator_to_answer(Scalar weight);
+  void start_at_command(Command command, Scalar bias);
   std::size_t ordinary_count_beside_calculator() const {
     return layers[calculator->layer].receiver_count -
            calculator->calculator.input_bits();
   }
-  std::size_t product_position_for_next_layer() const {
+  std::size_t output_position_for_next_layer() const {
     return calculator->inputs_visible ? layers[calculator->layer].receiver_count
                                       : ordinary_count_beside_calculator();
   }
@@ -57,8 +58,10 @@ struct Pass {
   std::vector<Scalar> trial_seen_by_next_layer;
   std::vector<std::vector<Scalar>> trial_neurons;
   std::vector<Scalar> measured_loss_changes;
-  Bits operand_bits = 0;
-  Bits product = 0;
+  std::vector<Scalar> command_rule_slopes;
+  Bits calculator_inputs = 0;
+  Bits calculator_output = 0;
+  bool neurons_passed = false;
 
   explicit Pass(const Network &network);
 };
@@ -66,7 +69,9 @@ struct Pass {
 struct TrainingSettings {
   Scalar learning_rate = 0.1f;
   Rule rule = Rule::PLAIN;
+  Rule command_rule = Rule::PLAIN;
   Scalar calculator_scale = 1.0f;
+  Scalar command_scale = 1.0f;
 };
 
 struct CalculatorInput {
@@ -79,7 +84,7 @@ void forward_pass(const Network &network, const Task &task,
                   Pass &pass);
 
 void backward_pass(Network &network, const Task &task, const Example &example,
-                   const TrainingSettings &settings, OperandRules &rules,
+                   const TrainingSettings &settings, CalculatorRules &rules,
                    Pass &pass);
 
 } // namespace experiment

@@ -105,6 +105,8 @@ Described in `EXPERIMENT.md`. Claude wrote and ran a reference implementation on
 - [x] How to measure: whole answers right per operator, and how often the calculator's output is exactly `a * b`
 - [x] What it needs besides the rule: a starting wiring from the calculator's output to the answer, and multiplication trained first
 - [x] Showing the calculator's inputs to the next layer beside its output (the user's question, 2026-12-04): does not help, and hurts when those inputs also take the ordinary slope
+- [x] A calculator with eight commands, `+ − × / and or not off` (the user, 2026-12-04): the network does not learn to pick a command by itself; it keeps the right commands once a helper phase has taught them
+- [x] Which form of `off` works best, ordinary neurons with the ordinary rule or a command like the others (the user's question, 2026-12-04): no difference to either result; only the ordinary-neurons form gets used as a switch
 
 ### 9.2 Open
 
@@ -113,5 +115,7 @@ Described in `EXPERIMENT.md`. Claude wrote and ran a reference implementation on
 - [ ] What the calculator is fed on add, xor and copy examples
 - [ ] Whether the one-sided estimate is the reason the slope-based flip rule finds what the measured one does not
 - [ ] A way to do without the starting wiring or without the multiplication-first phase
-- [ ] More than one calculator, and operations other than multiplication
+- [ ] More than one calculator
+- [ ] How the network could find a command by itself: test all seven other commands in place of the three one flip away, other command codes, a shorter helper phase
+- [ ] A task that needs the other commands (`−`, `/`, `and`, `not` are never the answer to the four operators)
 - [ ] Decide whether the user builds their own version in `src/`

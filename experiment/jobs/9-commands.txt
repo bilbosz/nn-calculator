@@ -1,0 +1,153 @@
+only-multiply-off-zero-1 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators * --layers 64,19 --seed 1 --steps 2000000
+only-multiply-off-zero-2 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators * --layers 64,19 --seed 2 --steps 2000000
+only-multiply-off-zero-3 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators * --layers 64,19 --seed 3 --steps 2000000
+only-multiply-off-zero-4 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators * --layers 64,19 --seed 4 --steps 2000000
+only-multiply-off-zero-5 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators * --layers 64,19 --seed 5 --steps 2000000
+only-multiply-off-zero-6 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators * --layers 64,19 --seed 6 --steps 2000000
+only-multiply-off-zero-7 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators * --layers 64,19 --seed 7 --steps 2000000
+only-multiply-off-zero-8 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators * --layers 64,19 --seed 8 --steps 2000000
+only-add-off-zero-1 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators + --layers 64,19 --seed 1 --steps 2000000
+only-add-off-zero-2 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators + --layers 64,19 --seed 2 --steps 2000000
+only-add-off-zero-3 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators + --layers 64,19 --seed 3 --steps 2000000
+only-add-off-zero-4 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators + --layers 64,19 --seed 4 --steps 2000000
+only-add-off-zero-5 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators + --layers 64,19 --seed 5 --steps 2000000
+only-add-off-zero-6 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators + --layers 64,19 --seed 6 --steps 2000000
+only-add-off-zero-7 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators + --layers 64,19 --seed 7 --steps 2000000
+only-add-off-zero-8 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators + --layers 64,19 --seed 8 --steps 2000000
+only-xor-off-zero-1 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators ^ --layers 64,19 --seed 1 --steps 2000000
+only-xor-off-zero-2 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators ^ --layers 64,19 --seed 2 --steps 2000000
+only-xor-off-zero-3 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators ^ --layers 64,19 --seed 3 --steps 2000000
+only-xor-off-zero-4 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators ^ --layers 64,19 --seed 4 --steps 2000000
+only-xor-off-zero-5 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators ^ --layers 64,19 --seed 5 --steps 2000000
+only-xor-off-zero-6 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators ^ --layers 64,19 --seed 6 --steps 2000000
+only-xor-off-zero-7 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators ^ --layers 64,19 --seed 7 --steps 2000000
+only-xor-off-zero-8 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators ^ --layers 64,19 --seed 8 --steps 2000000
+only-copy-off-zero-1 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators = --layers 64,19 --seed 1 --steps 2000000
+only-copy-off-zero-2 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators = --layers 64,19 --seed 2 --steps 2000000
+only-copy-off-zero-3 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators = --layers 64,19 --seed 3 --steps 2000000
+only-copy-off-zero-4 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators = --layers 64,19 --seed 4 --steps 2000000
+only-copy-off-zero-5 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators = --layers 64,19 --seed 5 --steps 2000000
+only-copy-off-zero-6 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators = --layers 64,19 --seed 6 --steps 2000000
+only-copy-off-zero-7 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators = --layers 64,19 --seed 7 --steps 2000000
+only-copy-off-zero-8 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --operators = --layers 64,19 --seed 8 --steps 2000000
+only-multiply-off-bits-1 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators * --layers 64,19 --seed 1 --steps 2000000
+only-multiply-off-bits-2 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators * --layers 64,19 --seed 2 --steps 2000000
+only-multiply-off-bits-3 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators * --layers 64,19 --seed 3 --steps 2000000
+only-multiply-off-bits-4 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators * --layers 64,19 --seed 4 --steps 2000000
+only-multiply-off-bits-5 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators * --layers 64,19 --seed 5 --steps 2000000
+only-multiply-off-bits-6 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators * --layers 64,19 --seed 6 --steps 2000000
+only-multiply-off-bits-7 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators * --layers 64,19 --seed 7 --steps 2000000
+only-multiply-off-bits-8 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators * --layers 64,19 --seed 8 --steps 2000000
+only-add-off-bits-1 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators + --layers 64,19 --seed 1 --steps 2000000
+only-add-off-bits-2 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators + --layers 64,19 --seed 2 --steps 2000000
+only-add-off-bits-3 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators + --layers 64,19 --seed 3 --steps 2000000
+only-add-off-bits-4 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators + --layers 64,19 --seed 4 --steps 2000000
+only-add-off-bits-5 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators + --layers 64,19 --seed 5 --steps 2000000
+only-add-off-bits-6 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators + --layers 64,19 --seed 6 --steps 2000000
+only-add-off-bits-7 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators + --layers 64,19 --seed 7 --steps 2000000
+only-add-off-bits-8 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators + --layers 64,19 --seed 8 --steps 2000000
+only-xor-off-bits-1 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators ^ --layers 64,19 --seed 1 --steps 2000000
+only-xor-off-bits-2 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators ^ --layers 64,19 --seed 2 --steps 2000000
+only-xor-off-bits-3 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators ^ --layers 64,19 --seed 3 --steps 2000000
+only-xor-off-bits-4 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators ^ --layers 64,19 --seed 4 --steps 2000000
+only-xor-off-bits-5 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators ^ --layers 64,19 --seed 5 --steps 2000000
+only-xor-off-bits-6 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators ^ --layers 64,19 --seed 6 --steps 2000000
+only-xor-off-bits-7 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators ^ --layers 64,19 --seed 7 --steps 2000000
+only-xor-off-bits-8 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators ^ --layers 64,19 --seed 8 --steps 2000000
+only-copy-off-bits-1 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators = --layers 64,19 --seed 1 --steps 2000000
+only-copy-off-bits-2 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators = --layers 64,19 --seed 2 --steps 2000000
+only-copy-off-bits-3 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators = --layers 64,19 --seed 3 --steps 2000000
+only-copy-off-bits-4 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators = --layers 64,19 --seed 4 --steps 2000000
+only-copy-off-bits-5 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators = --layers 64,19 --seed 5 --steps 2000000
+only-copy-off-bits-6 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators = --layers 64,19 --seed 6 --steps 2000000
+only-copy-off-bits-7 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators = --layers 64,19 --seed 7 --steps 2000000
+only-copy-off-bits-8 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --operators = --layers 64,19 --seed 8 --steps 2000000
+only-multiply-off-neurons-1 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators * --layers 64,19 --seed 1 --steps 2000000
+only-multiply-off-neurons-2 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators * --layers 64,19 --seed 2 --steps 2000000
+only-multiply-off-neurons-3 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators * --layers 64,19 --seed 3 --steps 2000000
+only-multiply-off-neurons-4 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators * --layers 64,19 --seed 4 --steps 2000000
+only-multiply-off-neurons-5 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators * --layers 64,19 --seed 5 --steps 2000000
+only-multiply-off-neurons-6 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators * --layers 64,19 --seed 6 --steps 2000000
+only-multiply-off-neurons-7 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators * --layers 64,19 --seed 7 --steps 2000000
+only-multiply-off-neurons-8 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators * --layers 64,19 --seed 8 --steps 2000000
+only-add-off-neurons-1 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators + --layers 64,19 --seed 1 --steps 2000000
+only-add-off-neurons-2 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators + --layers 64,19 --seed 2 --steps 2000000
+only-add-off-neurons-3 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators + --layers 64,19 --seed 3 --steps 2000000
+only-add-off-neurons-4 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators + --layers 64,19 --seed 4 --steps 2000000
+only-add-off-neurons-5 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators + --layers 64,19 --seed 5 --steps 2000000
+only-add-off-neurons-6 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators + --layers 64,19 --seed 6 --steps 2000000
+only-add-off-neurons-7 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators + --layers 64,19 --seed 7 --steps 2000000
+only-add-off-neurons-8 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators + --layers 64,19 --seed 8 --steps 2000000
+only-xor-off-neurons-1 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators ^ --layers 64,19 --seed 1 --steps 2000000
+only-xor-off-neurons-2 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators ^ --layers 64,19 --seed 2 --steps 2000000
+only-xor-off-neurons-3 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators ^ --layers 64,19 --seed 3 --steps 2000000
+only-xor-off-neurons-4 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators ^ --layers 64,19 --seed 4 --steps 2000000
+only-xor-off-neurons-5 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators ^ --layers 64,19 --seed 5 --steps 2000000
+only-xor-off-neurons-6 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators ^ --layers 64,19 --seed 6 --steps 2000000
+only-xor-off-neurons-7 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators ^ --layers 64,19 --seed 7 --steps 2000000
+only-xor-off-neurons-8 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators ^ --layers 64,19 --seed 8 --steps 2000000
+only-copy-off-neurons-1 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators = --layers 64,19 --seed 1 --steps 2000000
+only-copy-off-neurons-2 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators = --layers 64,19 --seed 2 --steps 2000000
+only-copy-off-neurons-3 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators = --layers 64,19 --seed 3 --steps 2000000
+only-copy-off-neurons-4 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators = --layers 64,19 --seed 4 --steps 2000000
+only-copy-off-neurons-5 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators = --layers 64,19 --seed 5 --steps 2000000
+only-copy-off-neurons-6 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators = --layers 64,19 --seed 6 --steps 2000000
+only-copy-off-neurons-7 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators = --layers 64,19 --seed 7 --steps 2000000
+only-copy-off-neurons-8 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --operators = --layers 64,19 --seed 8 --steps 2000000
+all-from-start-off-zero-1 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --layers 64,64,64 --calculator-layer 2 --seed 1 --steps 4000000
+multiply-first-off-zero-1 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --layers 64,64,64 --calculator-layer 2 --first-operators * --first-steps 300000 --seed 1 --steps 4000000
+all-from-start-off-zero-2 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --layers 64,64,64 --calculator-layer 2 --seed 2 --steps 4000000
+multiply-first-off-zero-2 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --layers 64,64,64 --calculator-layer 2 --first-operators * --first-steps 300000 --seed 2 --steps 4000000
+all-from-start-off-zero-3 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --layers 64,64,64 --calculator-layer 2 --seed 3 --steps 4000000
+multiply-first-off-zero-3 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --layers 64,64,64 --calculator-layer 2 --first-operators * --first-steps 300000 --seed 3 --steps 4000000
+all-from-start-off-zero-4 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --layers 64,64,64 --calculator-layer 2 --seed 4 --steps 4000000
+multiply-first-off-zero-4 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --layers 64,64,64 --calculator-layer 2 --first-operators * --first-steps 300000 --seed 4 --steps 4000000
+all-from-start-off-zero-5 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --layers 64,64,64 --calculator-layer 2 --seed 5 --steps 4000000
+multiply-first-off-zero-5 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --layers 64,64,64 --calculator-layer 2 --first-operators * --first-steps 300000 --seed 5 --steps 4000000
+all-from-start-off-zero-6 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --layers 64,64,64 --calculator-layer 2 --seed 6 --steps 4000000
+multiply-first-off-zero-6 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --layers 64,64,64 --calculator-layer 2 --first-operators * --first-steps 300000 --seed 6 --steps 4000000
+all-from-start-off-zero-7 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --layers 64,64,64 --calculator-layer 2 --seed 7 --steps 4000000
+multiply-first-off-zero-7 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --layers 64,64,64 --calculator-layer 2 --first-operators * --first-steps 300000 --seed 7 --steps 4000000
+all-from-start-off-zero-8 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --layers 64,64,64 --calculator-layer 2 --seed 8 --steps 4000000
+multiply-first-off-zero-8 --calculator commands --rule flip-strength --calculator-to-answer 4 --off zero --layers 64,64,64 --calculator-layer 2 --first-operators * --first-steps 300000 --seed 8 --steps 4000000
+oracle-off-zero-1 --calculator commands --rule oracle --off zero --layers 64,64,64 --calculator-layer 2 --seed 1 --steps 4000000
+oracle-off-zero-2 --calculator commands --rule oracle --off zero --layers 64,64,64 --calculator-layer 2 --seed 2 --steps 4000000
+oracle-off-zero-3 --calculator commands --rule oracle --off zero --layers 64,64,64 --calculator-layer 2 --seed 3 --steps 4000000
+all-from-start-off-bits-1 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --layers 64,64,64 --calculator-layer 2 --seed 1 --steps 4000000
+multiply-first-off-bits-1 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --layers 64,64,64 --calculator-layer 2 --first-operators * --first-steps 300000 --seed 1 --steps 4000000
+all-from-start-off-bits-2 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --layers 64,64,64 --calculator-layer 2 --seed 2 --steps 4000000
+multiply-first-off-bits-2 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --layers 64,64,64 --calculator-layer 2 --first-operators * --first-steps 300000 --seed 2 --steps 4000000
+all-from-start-off-bits-3 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --layers 64,64,64 --calculator-layer 2 --seed 3 --steps 4000000
+multiply-first-off-bits-3 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --layers 64,64,64 --calculator-layer 2 --first-operators * --first-steps 300000 --seed 3 --steps 4000000
+all-from-start-off-bits-4 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --layers 64,64,64 --calculator-layer 2 --seed 4 --steps 4000000
+multiply-first-off-bits-4 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --layers 64,64,64 --calculator-layer 2 --first-operators * --first-steps 300000 --seed 4 --steps 4000000
+all-from-start-off-bits-5 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --layers 64,64,64 --calculator-layer 2 --seed 5 --steps 4000000
+multiply-first-off-bits-5 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --layers 64,64,64 --calculator-layer 2 --first-operators * --first-steps 300000 --seed 5 --steps 4000000
+all-from-start-off-bits-6 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --layers 64,64,64 --calculator-layer 2 --seed 6 --steps 4000000
+multiply-first-off-bits-6 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --layers 64,64,64 --calculator-layer 2 --first-operators * --first-steps 300000 --seed 6 --steps 4000000
+all-from-start-off-bits-7 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --layers 64,64,64 --calculator-layer 2 --seed 7 --steps 4000000
+multiply-first-off-bits-7 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --layers 64,64,64 --calculator-layer 2 --first-operators * --first-steps 300000 --seed 7 --steps 4000000
+all-from-start-off-bits-8 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --layers 64,64,64 --calculator-layer 2 --seed 8 --steps 4000000
+multiply-first-off-bits-8 --calculator commands --rule flip-strength --calculator-to-answer 4 --off bits --layers 64,64,64 --calculator-layer 2 --first-operators * --first-steps 300000 --seed 8 --steps 4000000
+oracle-off-bits-1 --calculator commands --rule oracle --off bits --layers 64,64,64 --calculator-layer 2 --seed 1 --steps 4000000
+oracle-off-bits-2 --calculator commands --rule oracle --off bits --layers 64,64,64 --calculator-layer 2 --seed 2 --steps 4000000
+oracle-off-bits-3 --calculator commands --rule oracle --off bits --layers 64,64,64 --calculator-layer 2 --seed 3 --steps 4000000
+all-from-start-off-neurons-1 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --layers 64,64,64 --calculator-layer 2 --seed 1 --steps 4000000
+multiply-first-off-neurons-1 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --layers 64,64,64 --calculator-layer 2 --first-operators * --first-steps 300000 --seed 1 --steps 4000000
+all-from-start-off-neurons-2 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --layers 64,64,64 --calculator-layer 2 --seed 2 --steps 4000000
+multiply-first-off-neurons-2 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --layers 64,64,64 --calculator-layer 2 --first-operators * --first-steps 300000 --seed 2 --steps 4000000
+all-from-start-off-neurons-3 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --layers 64,64,64 --calculator-layer 2 --seed 3 --steps 4000000
+multiply-first-off-neurons-3 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --layers 64,64,64 --calculator-layer 2 --first-operators * --first-steps 300000 --seed 3 --steps 4000000
+all-from-start-off-neurons-4 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --layers 64,64,64 --calculator-layer 2 --seed 4 --steps 4000000
+multiply-first-off-neurons-4 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --layers 64,64,64 --calculator-layer 2 --first-operators * --first-steps 300000 --seed 4 --steps 4000000
+all-from-start-off-neurons-5 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --layers 64,64,64 --calculator-layer 2 --seed 5 --steps 4000000
+multiply-first-off-neurons-5 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --layers 64,64,64 --calculator-layer 2 --first-operators * --first-steps 300000 --seed 5 --steps 4000000
+all-from-start-off-neurons-6 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --layers 64,64,64 --calculator-layer 2 --seed 6 --steps 4000000
+multiply-first-off-neurons-6 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --layers 64,64,64 --calculator-layer 2 --first-operators * --first-steps 300000 --seed 6 --steps 4000000
+all-from-start-off-neurons-7 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --layers 64,64,64 --calculator-layer 2 --seed 7 --steps 4000000
+multiply-first-off-neurons-7 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --layers 64,64,64 --calculator-layer 2 --first-operators * --first-steps 300000 --seed 7 --steps 4000000
+all-from-start-off-neurons-8 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --layers 64,64,64 --calculator-layer 2 --seed 8 --steps 4000000
+multiply-first-off-neurons-8 --calculator commands --rule flip-strength --calculator-to-answer 4 --off neurons --layers 64,64,64 --calculator-layer 2 --first-operators * --first-steps 300000 --seed 8 --steps 4000000
+oracle-off-neurons-1 --calculator commands --rule oracle --off neurons --layers 64,64,64 --calculator-layer 2 --seed 1 --steps 4000000
+oracle-off-neurons-2 --calculator commands --rule oracle --off neurons --layers 64,64,64 --calculator-layer 2 --seed 2 --steps 4000000
+oracle-off-neurons-3 --calculator commands --rule oracle --off neurons --layers 64,64,64 --calculator-layer 2 --seed 3 --steps 4000000

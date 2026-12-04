@@ -51,6 +51,17 @@ constexpr auto RULE_NAMES = std::array{
              "chain rule through the multiplier written as soft logic gates"},
 };
 
+struct OffModeName {
+  OffMode mode;
+  std::string_view name;
+};
+
+constexpr auto OFF_MODE_NAMES = std::array{
+    OffModeName{OffMode::ZERO, "zero"},
+    OffModeName{OffMode::BITS, "bits"},
+    OffModeName{OffMode::NEURONS, "neurons"},
+};
+
 std::string_view to_string(Rule rule) {
   return std::ranges::find(RULE_NAMES, rule, &RuleName::rule)->name;
 }
@@ -129,6 +140,42 @@ static bool assign_option(Options &options, std::string_view name,
   if (name == "--operand-bits") {
     return assign(options.operand_bits, parse_number<std::size_t>(value));
   }
+  if (name == "--calculator") {
+    options.commands = value == "commands";
+    return options.commands || value == "multiplier";
+  }
+  if (name == "--off") {
+    const auto it =
+        std::ranges::find(OFF_MODE_NAMES, value, &OffModeName::name);
+    if (it == OFF_MODE_NAMES.end()) {
+      return false;
+    }
+    options.off = it->mode;
+    return true;
+  }
+  if (name == "--command-rule") {
+    const auto it = std::ranges::find(RULE_NAMES, value, &RuleName::name);
+    if (it == RULE_NAMES.end()) {
+      return false;
+    }
+    options.command_rule = it->rule;
+    return true;
+  }
+  if (name == "--command-scale") {
+    return assign(options.command_scale, parse_number<Scalar>(value));
+  }
+  if (name == "--start-command") {
+    const auto it = std::ranges::find(COMMAND_NAMES, value);
+    if (it == COMMAND_NAMES.end()) {
+      return false;
+    }
+    options.start_command =
+        static_cast<Command>(std::distance(COMMAND_NAMES.begin(), it));
+    return true;
+  }
+  if (name == "--start-command-bias") {
+    return assign(options.start_command_bias, parse_number<Scalar>(value));
+  }
   if (name == "--operators") {
     return assign(options.operators, parse_operators(value));
   }
@@ -185,18 +232,36 @@ static bool is_consistent(const Options &options) {
   if (options.rule == Rule::PLAIN) {
     return true;
   }
+  const auto multiplier_only =
+      options.self_test || options.rule == Rule::BEST_STRENGTH ||
+      options.rule == Rule::BEST_DIRECTION || options.rule == Rule::GATES;
+  if (options.commands && multiplier_only) {
+    return false;
+  }
+  if ((options.start_command || options.command_rule) && !options.commands) {
+    return false;
+  }
+  const auto fits_commands = [](Rule rule) {
+    return rule == Rule::FROZEN || rule == Rule::HELPER ||
+           rule == Rule::FLIP_STRENGTH || rule == Rule::FLIP_DIRECTION ||
+           rule == Rule::TRIAL_STRENGTH || rule == Rule::TRIAL_DIRECTION;
+  };
+  if (options.command_rule && !fits_commands(*options.command_rule)) {
+    return false;
+  }
+  const auto calculator = options.calculator();
   for (auto layer = options.calculator_layer;
        options.calculator_to_answer != 0.0f &&
        layer < options.hidden_layers.size();
        ++layer) {
-    if (options.hidden_layers[layer] < 2 * options.operand_bits) {
+    if (options.hidden_layers[layer] < calculator.output_bits()) {
       return false;
     }
   }
   return options.calculator_layer >= 1 &&
          options.calculator_layer <= options.hidden_layers.size() &&
          options.hidden_layers[options.calculator_layer - 1] >=
-             2 * options.operand_bits;
+             calculator.input_bits();
 }
 
 std::optional<Options> Options::parse(int argc, char **argv) {
@@ -232,6 +297,20 @@ std::string Options::usage() {
       "  --layers N,N,...        neurons in each in-between layer (64,64)\n"
       "  --calculator-layer K    in-between layer holding the calculator (2)\n"
       "  --operand-bits N        bits of a and of b, 2 to 8 (8)\n"
+      "  --calculator KIND       multiplier: two operands in, a * b out\n"
+      "                          commands: three more inputs pick one of\n"
+      "                          + - * / and or not off (multiplier)\n"
+      "  --off MODE              what the next layer sees when the command\n"
+      "                          is off. zero: 0. bits: the two operands as\n"
+      "                          bits. neurons: the operand neurons as they\n"
+      "                          are, with the ordinary slope (zero)\n"
+      "  --command-rule NAME     rule for the three command neurons, when it\n"
+      "                          differs from --rule (same as --rule)\n"
+      "  --command-scale X       multiplies the slopes of the three command\n"
+      "                          neurons (1)\n"
+      "  --start-command NAME    starting bias of the command neurons that\n"
+      "                          makes them pick this command (none)\n"
+      "  --start-command-bias W  size of that bias (4)\n"
       "  --operators CHARS       operators to train on, from + * ^ = (+*^=)\n"
       "  --steps N               training steps (2000000)\n"
       "  --reports N             measurements during training (20)\n"
@@ -276,12 +355,18 @@ std::string Options::summary() const {
       "steps={} helper-steps={} first-operators={} first-steps={} "
       "sample-inputs={} inputs-visible={} visible-inputs-learn={} "
       "learning-rate={} "
-      "calculator-scale={} calculator-to-answer={} seed={}",
+      "calculator-scale={} calculator-to-answer={} seed={} calculator={} "
+      "off={} command-scale={} start-command={} start-command-bias={} "
+      "command-rule={}",
       to_string(rule), layers, calculator_layer, operand_bits, operator_chars,
       steps, helper_steps, first_operator_chars, first_steps,
       sample_inputs ? 1 : 0, inputs_visible ? 1 : 0,
       visible_inputs_learn ? 1 : 0, learning_rate, calculator_scale,
-      calculator_to_answer, seed);
+      calculator_to_answer, seed, commands ? "commands" : "multiplier",
+      std::ranges::find(OFF_MODE_NAMES, off, &OffModeName::mode)->name,
+      command_scale,
+      start_command ? COMMAND_NAMES[std::to_underlying(*start_command)] : "-",
+      start_command_bias, to_string(command_rule.value_or(rule)));
 }
 
 } // namespace experiment

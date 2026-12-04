@@ -1,8 +1,8 @@
 #include "calculator.hpp"
+#include "calculator_rules.hpp"
 #include "evaluation.hpp"
 #include "multiplier_circuit.hpp"
 #include "network.hpp"
-#include "operand_rules.hpp"
 #include "options.hpp"
 #include "task.hpp"
 
@@ -11,6 +11,7 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
+#include <format>
 #include <optional>
 #include <print>
 #include <random>
@@ -20,17 +21,22 @@
 
 using namespace experiment;
 
-static void print_header(const Task &task) {
+static void print_header(const Task &task, bool commands) {
   auto header = std::string{"header\tstep\tloss"};
   for (const auto op : task.operators) {
     const auto ch = OPERATOR_CHARS[std::to_underlying(op)];
     header += std::format("\t{0}bits\t{0}answers", ch);
   }
   header += "\tcalculator\toperands";
+  for (const auto op : task.operators) {
+    if (commands) {
+      header += std::format("\t{}calc", OPERATOR_CHARS[std::to_underlying(op)]);
+    }
+  }
   std::println("{}", header);
 }
 
-static void print_row(const Task &task, std::uint64_t step,
+static void print_row(const Task &task, bool commands, std::uint64_t step,
                       const Evaluation &evaluation) {
   auto row = std::format("row\t{}\t{:.4f}", step, evaluation.mean_loss());
   for (const auto op : task.operators) {
@@ -40,6 +46,11 @@ static void print_row(const Task &task, std::uint64_t step,
   }
   row += std::format("\t{:.4f}\t{:.4f}", evaluation.calculator_accuracy(),
                      evaluation.operand_agreement());
+  for (const auto op : task.operators) {
+    if (commands) {
+      row += std::format("\t{:.4f}", evaluation.calculator_answer_share(op));
+    }
+  }
   std::println("{}", row);
 }
 
@@ -72,9 +83,26 @@ print_per_operator(std::string_view tag, const Task &task,
   std::println("{}", line);
 }
 
+static void print_commands(const Task &task, const Evaluation &evaluation) {
+  auto names = std::string{"command-names\t"};
+  for (const auto name : COMMAND_NAMES) {
+    names += std::format("\t{}", name);
+  }
+  std::println("{}", names);
+  for (const auto op : task.operators) {
+    auto line = std::format("command-chosen\t{}",
+                            OPERATOR_CHARS[std::to_underlying(op)]);
+    for (auto command = 0uz; command < COMMAND_COUNT; ++command) {
+      line += std::format("\t{:.3f}", evaluation.command_share(
+                                          op, static_cast<Command>(command)));
+    }
+    std::println("{}", line);
+  }
+}
+
 static int train(const Options &options) {
   const auto task = Task{options.operand_bits, options.operators};
-  const auto calculator = Calculator{options.operand_bits};
+  const auto calculator = options.calculator();
 
   auto neuron_counts = std::vector<std::size_t>{task.input_bits()};
   neuron_counts.append_range(options.hidden_layers);
@@ -91,7 +119,12 @@ static int train(const Options &options) {
   if (placement && options.calculator_to_answer != 0.0f) {
     network.wire_calculator_to_answer(options.calculator_to_answer);
   }
-  auto rules = OperandRules(calculator);
+  if (placement && options.start_command) {
+    network.start_at_command(*options.start_command,
+                             options.start_command_bias);
+  }
+  auto rules = CalculatorRules(calculator);
+  const auto commands = placement && calculator.has_commands;
   auto pass = Pass(network);
   auto example_rng = std::mt19937(options.seed ^ 0x9e3779b9u);
   auto sampling_rng = std::mt19937(options.seed ^ 0x7f4a7c15u);
@@ -107,8 +140,8 @@ static int train(const Options &options) {
   };
 
   std::println("config\t{}", options.summary());
-  print_header(task);
-  print_row(task, 0, evaluate(network, task, true_operands, pass));
+  print_header(task, commands);
+  print_row(task, commands, 0, evaluate(network, task, true_operands, pass));
 
   const auto started = std::chrono::steady_clock::now();
   const auto report_every =
@@ -118,17 +151,21 @@ static int train(const Options &options) {
     const auto example = step <= options.first_steps
                              ? first_task.random_example(example_rng)
                              : task.random_example(example_rng);
+    const auto helped = step <= options.helper_steps;
     const auto settings = TrainingSettings{
         .learning_rate = options.learning_rate,
-        .rule = step <= options.helper_steps ? Rule::HELPER : options.rule,
+        .rule = helped ? Rule::HELPER : options.rule,
+        .command_rule =
+            helped ? Rule::HELPER : options.command_rule.value_or(options.rule),
         .calculator_scale = options.calculator_scale,
+        .command_scale = options.command_scale,
     };
     forward_pass(network, task, example, calculator_input, pass);
     backward_pass(network, task, example, settings, rules, pass);
 
     if (step % report_every == 0 || step == options.steps) {
       evaluation = evaluate(network, task, true_operands, pass);
-      print_row(task, step, evaluation);
+      print_row(task, commands, step, evaluation);
     }
   }
 
@@ -149,6 +186,11 @@ static int train(const Options &options) {
                        evaluation.calculator_gives_zero);
     print_per_operator("calculator-gives-product", task, evaluation,
                        evaluation.calculator_gives_product);
+  }
+  if (commands) {
+    print_per_operator("calculator-gives-answer", task, evaluation,
+                       evaluation.calculator_gives_answer);
+    print_commands(task, evaluation);
   }
   std::println("seconds\t{:.1f}", seconds);
   return 0;

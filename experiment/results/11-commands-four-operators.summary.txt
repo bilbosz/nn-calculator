@@ -1,0 +1,16 @@
+runs named                         runs calc>=99.9   *>=99.9       +       *       ^       =    calc   +calc   ^calc   =calc
+keep-flip-off-bits                    8          8         8  100.0%  100.0%  100.0%  100.0%  100.0%  100.0%    0.4%  100.0%
+keep-flip-off-neurons                 8          8         8  100.0%  100.0%  100.0%  100.0%  100.0%  100.0%    0.4%  100.0%
+keep-flip-off-zero                    8          8         8  100.0%  100.0%  100.0%  100.0%  100.0%  100.0%    8.1%  100.0%
+keep-trial-off-bits                   8          8         8  100.0%  100.0%  100.0%  100.0%  100.0%  100.0%    0.4%  100.0%
+keep-trial-off-neurons                8          8         8  100.0%  100.0%  100.0%  100.0%  100.0%  100.0%    0.4%  100.0%
+keep-trial-off-zero                   8          8         8  100.0%  100.0%  100.0%  100.0%  100.0%  100.0%    0.4%  100.0%
+trial-off-bits                        8          0         0   97.5%    4.0%   97.5%   97.7%    0.3%    0.2%    0.5%    0.8%
+trial-off-neurons                     8          0         0   98.2%    4.1%   97.2%   99.2%    0.3%    0.1%    0.4%    0.7%
+trial-off-zero                        8          0         0   97.6%    3.8%   95.8%   97.6%    0.4%    0.2%    0.4%    0.6%
+trial-start-multiply-slower-off-bits    8          5         4   99.9%   79.6%   99.8%   99.9%   77.8%    0.0%    0.0%    0.8%
+trial-start-multiply-slower-off-neurons    8          5         4   99.9%   79.6%   99.8%   99.9%   77.8%    0.0%    0.0%    0.8%
+trial-start-multiply-slower-off-zero    8          5         4   99.9%   79.6%   99.8%   99.9%   77.8%    0.0%    0.0%    0.8%
+trial-start-off-slower-off-bits       8          0         0   97.4%    3.9%   96.8%   98.2%    0.0%    0.1%    0.9%    4.9%
+trial-start-off-slower-off-neurons    8          0         0   99.5%    4.1%   99.8%   99.9%    0.1%    0.7%    2.9%   15.6%
+trial-start-off-slower-off-zero       8          0         0   99.0%    3.4%   99.8%   99.9%    0.8%    0.0%    0.4%    0.4%

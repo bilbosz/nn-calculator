@@ -1,6 +1,7 @@
 #pragma once
 
-#include "operand_rules.hpp"
+#include "calculator.hpp"
+#include "calculator_rules.hpp"
 #include "task.hpp"
 
 #include <cstddef>
@@ -18,6 +19,8 @@ struct Options {
   std::vector<std::size_t> hidden_layers{64, 64};
   std::size_t calculator_layer = 2;
   std::size_t operand_bits = 8;
+  bool commands = false;
+  OffMode off = OffMode::ZERO;
   std::vector<Operator> operators{Operator::ADD, Operator::MULTIPLY,
                                   Operator::XOR, Operator::RETURN_A};
   std::uint64_t steps = 2'000'000;
@@ -31,11 +34,19 @@ struct Options {
   Scalar learning_rate = 0.1f;
   Scalar calculator_scale = 1.0f;
   Scalar calculator_to_answer = 0.0f;
+  Scalar command_scale = 1.0f;
+  std::optional<Rule> command_rule;
+  std::optional<Command> start_command;
+  Scalar start_command_bias = 4.0f;
   std::uint32_t seed = 1;
 
   static std::optional<Options> parse(int argc, char **argv);
   static std::string usage();
   std::string summary() const;
+
+  Calculator calculator() const {
+    return Calculator{operand_bits, commands, off};
+  }
 };
 
 std::string_view to_string(Rule rule);

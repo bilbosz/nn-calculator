@@ -6,11 +6,11 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE ON)
 
 add_executable(calculator-experiment
+  src/calculator_rules.cpp
   src/evaluation.cpp
   src/main.cpp
   src/multiplier_circuit.cpp
   src/network.cpp
-  src/operand_rules.cpp
   src/options.cpp
   src/task.cpp
 )

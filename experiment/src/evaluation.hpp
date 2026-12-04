@@ -1,5 +1,6 @@
 #pragma once
 
+#include "calculator.hpp"
 #include "network.hpp"
 #include "task.hpp"
 
@@ -29,12 +30,17 @@ struct Evaluation {
   std::vector<std::uint64_t> operand_ones;
   std::array<std::uint64_t, OPERATOR_COUNT> calculator_gives_zero{};
   std::array<std::uint64_t, OPERATOR_COUNT> calculator_gives_product{};
+  std::array<std::uint64_t, OPERATOR_COUNT> calculator_gives_answer{};
+  std::array<std::array<std::uint64_t, COMMAND_COUNT>, OPERATOR_COUNT>
+      command_chosen{};
 
   double mean_loss() const;
   double bit_accuracy(Operator op, std::size_t result_bits) const;
   double answer_accuracy(Operator op) const;
   double calculator_accuracy() const;
   double operand_agreement() const;
+  double calculator_answer_share(Operator op) const;
+  double command_share(Operator op, Command command) const;
 };
 
 Evaluation evaluate(const Network &network, const Task &task,

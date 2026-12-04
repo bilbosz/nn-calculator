@@ -41,6 +41,17 @@ double Evaluation::operand_agreement() const {
                calculator_examples * operand_matches_straight.size());
 }
 
+double Evaluation::calculator_answer_share(Operator op) const {
+  const auto index = std::to_underlying(op);
+  return ratio(calculator_gives_answer[index], operators[index].examples);
+}
+
+double Evaluation::command_share(Operator op, Command command) const {
+  const auto index = std::to_underlying(op);
+  return ratio(command_chosen[index][std::to_underlying(command)],
+               operators[index].examples);
+}
+
 static void score_calculator(const Network &network, const Example &example,
                              const Pass &pass, Evaluation &evaluation) {
   const auto &calculator = network.calculator->calculator;
@@ -48,19 +59,22 @@ static void score_calculator(const Network &network, const Example &example,
   const auto swapped = calculator.pack(example.b, example.a);
 
   ++evaluation.calculator_examples;
-  if (pass.product == calculator.run(straight)) {
+  if (pass.calculator_output == example.a * example.b) {
     ++evaluation.calculator_exact;
   }
   for (auto index = 0uz; index < calculator.input_bits(); ++index) {
     const auto bit = Bits{1} << index;
-    if (((pass.operand_bits ^ straight) & bit) == 0) {
+    if ((pass.calculator_inputs & bit) != 0) {
+      ++evaluation.operand_ones[index];
+    }
+    if (index >= evaluation.operand_matches_straight.size()) {
+      continue;
+    }
+    if (((pass.calculator_inputs ^ straight) & bit) == 0) {
       ++evaluation.operand_matches_straight[index];
     }
-    if (((pass.operand_bits ^ swapped) & bit) == 0) {
+    if (((pass.calculator_inputs ^ swapped) & bit) == 0) {
       ++evaluation.operand_matches_swapped[index];
-    }
-    if ((pass.operand_bits & bit) != 0) {
-      ++evaluation.operand_ones[index];
     }
   }
 }
@@ -70,10 +84,10 @@ Evaluation evaluate(const Network &network, const Task &task,
   auto evaluation = Evaluation{};
   evaluation.multiply_correct_per_bit.assign(task.result_bits(), 0);
   if (network.calculator) {
-    const auto input_bits = network.calculator->calculator.input_bits();
-    evaluation.operand_matches_straight.assign(input_bits, 0);
-    evaluation.operand_matches_swapped.assign(input_bits, 0);
-    evaluation.operand_ones.assign(input_bits, 0);
+    const auto &calculator = network.calculator->calculator;
+    evaluation.operand_matches_straight.assign(2 * calculator.operand_bits, 0);
+    evaluation.operand_matches_swapped.assign(2 * calculator.operand_bits, 0);
+    evaluation.operand_ones.assign(calculator.input_bits(), 0);
   }
 
   const auto result_mask = (Bits{1} << task.result_bits()) - 1;
@@ -107,11 +121,20 @@ Evaluation evaluate(const Network &network, const Task &task,
           ++score.correct_answers;
         }
 
-        if (network.calculator && pass.product == 0) {
+        if (network.calculator && pass.calculator_output == 0) {
           ++evaluation.calculator_gives_zero[std::to_underlying(op)];
         }
-        if (network.calculator && pass.product == a * b) {
+        if (network.calculator && pass.calculator_output == a * b) {
           ++evaluation.calculator_gives_product[std::to_underlying(op)];
+        }
+        if (network.calculator && pass.calculator_output == target) {
+          ++evaluation.calculator_gives_answer[std::to_underlying(op)];
+        }
+        if (network.calculator) {
+          const auto command =
+              network.calculator->calculator.command(pass.calculator_inputs);
+          ++evaluation.command_chosen[std::to_underlying(op)]
+                                     [std::to_underlying(command)];
         }
 
         if (op == Operator::MULTIPLY) {
